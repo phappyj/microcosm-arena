@@ -1,0 +1,11 @@
+# Only needed if the Worker is deployed with the wrangler CLI.
+# With the Cloudflare dashboard, paste worker.js into a new Worker instead and set the variables there.
+name = "microcosm-arena"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GUMROAD_PRODUCT_ID = ""
+ALLOWED_ORIGIN = "https://phappyj.github.io"
+SUPABASE_URL = ""
+# SUPABASE_SERVICE_KEY is a secret: set it with `wrangler secret put SUPABASE_SERVICE_KEY` or in the dashboard. Never write it here.
