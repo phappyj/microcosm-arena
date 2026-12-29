@@ -35,7 +35,7 @@
       left: function (n) { return '남은 군단 ' + n + '마리'; },
       failSub: function (n) { return '스테이지 ' + n + '에서 졌어요'; },
       allClear: '모든 스테이지를 깼어요!',
-      wpnGate: '무기 +1', bossHp: '체력',
+      wpnGate: '무기+1', bossHp: '체력',
       bosses: { sporeking: '포자왕', slimelord: '점액군주', abysscore: '심연핵' },
       shareText: function (n, s, c) { return 'MICROCOSM 스웜 러너 스테이지 ' + n + ' ' + s + ' 군단 ' + c + '마리로 클리어'; },
       copied: '링크를 복사했어요.', bossIn: '보스 등장!'
@@ -68,7 +68,7 @@
       left: function (n) { return n + ' left in your swarm'; },
       failSub: function (n) { return 'Lost on stage ' + n; },
       allClear: 'You beat every stage!',
-      wpnGate: 'Weapon +1', bossHp: 'HP',
+      wpnGate: 'Gun +1', bossHp: 'HP',
       bosses: { sporeking: 'Spore King', slimelord: 'Slime Lord', abysscore: 'Abyss Core' },
       shareText: function (n, s, c) { return 'MICROCOSM Swarm Runner stage ' + n + ' ' + s + ' cleared with ' + c + ' left'; },
       copied: 'Link copied.', bossIn: 'Boss!'
@@ -325,7 +325,12 @@
   }
 
   var popups = [], parts = [];
-  function popup(text, color, x, y, size) { popups.push({ text: text, color: color, x: x, y: y, life: 1, size: size || 30 }); }
+  function popup(text, color, x, y, size) {
+    size = Math.min(size || 30, Math.round(300 / Math.max(3, String(text).length) * 1.1));
+    var half = String(text).length * size * 0.32 + 8;
+    x = Math.max(half, Math.min(W - half, x));
+    popups.push({ text: text, color: color, x: x, y: y, life: 1, size: size });
+  }
   function burst(x, y, color, k) {
     for (var i = 0; i < k; i++) {
       var a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3.5;
@@ -653,6 +658,9 @@
       label(String(g.count), sp.x, sp.y - 58 * sp.p, 34, '#ffffff');
     }
   }
+
+  // read-only hook for the headless tests in test/
+  window.SR_TEST = { game: function () { return game; } };
 
   renderTexts();
   demoRaf = requestAnimationFrame(demoLoop);

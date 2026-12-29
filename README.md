@@ -16,5 +16,7 @@ All creatures, names and art are original. No server cost: static files on GitHu
 - `docs/적용순서.md`, `docs/gumroad-상품문구.md`
 - `test/` — `runner_balance.js` (robot players on every stage), `runner_dom_test.js` (headless page test), `worker_test.mjs`, colony tests
 
-## Balance (node test/runner_balance.js)
-A robot that always picks the better gate and dodges what it can clears all 10 stages. A robot that picks the better gate 3 times in 4 and never dodges clears stages 1–5 about 37–97% of the time and 6–10 about 7–50%. Stages last about 11–23 seconds.
+## Balance (node test/runner_balance.js, layouts picked by test/runner_layouts.js)
+- A robot that always picks the better gate and dodges what it can clears all 10 stages.
+- A "human-like" robot (better gate 4 times in 5, dodges most crowds, uses the one continue) clears: stage 1 100%, 2 93%, 3 (boss) 83%, 4 90%, 5 87%, 6 (boss) 80%, 7 77%, 8 70%, 9 57%, 10 (boss) 53%.
+- Stages last about 11–30 seconds.

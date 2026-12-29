@@ -13,7 +13,7 @@
   var BULLET_RANGE = 620;
   var MAX_COUNT = 9999;
   var MAX_WEAPON = 5;
-  var BOSS_STOP = 300;     // swarm stops this far in front of a boss
+  var BOSS_STOP = 230;     // swarm stops this far in front of a boss
 
   function rng(seed) {
     var t = seed >>> 0;
@@ -30,7 +30,7 @@
   // secs: about how long a strong swarm needs to beat it; loss: share of that swarm it takes.
   var BOSSES = {
     3: { id: 'sporeking', secs: 9, loss: 0.45, every: 2.2 },
-    6: { id: 'slimelord', secs: 10, loss: 0.42, every: 2.0 },
+    6: { id: 'slimelord', secs: 10, loss: 0.36, every: 2.0 },
     10: { id: 'abysscore', secs: 12, loss: 0.5, every: 1.8 }
   };
 
@@ -51,13 +51,13 @@
   // Each stage: 1..10. Returns a fresh list of things on the track.
   // Crowd sizes follow "est", the swarm of a player who takes the better gate 3 times in 4,
   // so a player who keeps picking the worse gate falls behind and starts losing to the crowds.
-  function buildStage(n, hard) {
-    var r = rng(1000 + n * 7919);
+  function buildStage(n, hard, variant) {
+    var r = rng(1000 + n * 7919 + (variant == null ? LAYOUT[n] : variant) * 104729);
     var rows = 5 + n;
     var items = [];
     var z = 420;
     var hardMul = hard ? 1.6 : 1;
-    var frac = 0.22 + 0.045 * n;         // crowd size compared with an average player's swarm
+    var frac = [0, 0.27, 0.31, 0.36, 0.40, 0.38, 0.33, 0.50, 0.56, 0.61, 0.66][n]; // crowd size vs an average player's swarm
     var est = 20, wpn = 1;
     var weaponRows = { 1: true };
     weaponRows[Math.max(3, rows - 3)] = true;
@@ -102,7 +102,7 @@
     var boss = null, end;
     if (BOSSES[n]) {
       var b = BOSSES[n];
-      var rate = 6 + wpn * 2, dmg = (0.6 + 0.18 * Math.sqrt(est)) * (1 + 0.35 * (wpn - 1));
+      var rate = 6 + wpn * 2, dmg = (0.6 + 0.18 * Math.sqrt(est * 2.2)) * (1 + 0.35 * (wpn - 1));
       var hp = Math.round(rate * dmg * b.secs * hardMul);
       var slams = b.secs / b.every;
       boss = { id: b.id, z: z + 380, hp: hp, max: hp, atk: Math.max(2, Math.round(est * b.loss / slams * hardMul)), every: b.every, t: b.every, warn: 0 };
@@ -121,14 +121,17 @@
     };
   }
 
+  // Which layout each stage uses (picked with test/runner_layouts.js so difficulty rises step by step).
+  var LAYOUT = [0, 0, 8, 5, 6, 4, 4, 10, 0, 0, 7];
+
   // Swarm left at the end for 2 and 3 stars: 12% and 40% of what a strong robot player keeps
   // (printed by test/runner_balance.js; hard mode uses 75% of these).
-  var STARS = [null, [79, 265], [45, 150], [36, 118], [54, 180], [270, 900], [636, 2120], [99, 331], [333, 1109], [313, 1043], [948, 3159]];
+  var STARS = [null, [79, 265], [150, 499], [81, 270], [125, 417], [154, 512], [240, 802], [331, 1104], [342, 1139], [317, 1058], [66, 221]];
 
   // ---------- one run ----------
   function Game(n, opts) {
     opts = opts || {};
-    this.stage = buildStage(n, opts.hard);
+    this.stage = buildStage(n, opts.hard, opts.layout);
     this.n = n;
     this.x = 0; this.tx = 0; this.z = 0;
     this.count = 20;
@@ -308,7 +311,7 @@
 
   var api = {
     LANE: LANE, SPEED: SPEED, DT: DT, BULLET_RANGE: BULLET_RANGE, BOSS_STOP: BOSS_STOP,
-    STAGES: 10, FREE_STAGES: 5, BOSSES: BOSSES, STARS: STARS,
+    STAGES: 10, FREE_STAGES: 5, BOSSES: BOSSES, STARS: STARS, LAYOUT: LAYOUT,
     rng: rng, buildStage: buildStage, applyGate: applyGate, Game: Game
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
