@@ -1,20 +1,22 @@
-# MICROCOSM 군단 대결 (Colony Battle)
+# MICROCOSM 스웜 러너 (Swarm Runner)
 
-A mobile-first browser game for the MICROCOSM channel. Pick a species, set 3 numbers (colony size, body, aggression; total 15 points) and watch a 30-second simulated survival battle on a canvas.
+A phone-first browser runner for the MICROCOSM channel. Drag left and right to steer a swarm of glowing cells through number gates (+10, ×2, −5, ÷2, weapon +1), shoot rival crowds (shooting a + or − gate raises its number), clash with crowds and beat three original bosses (stages 3, 6, 10). One continue per run, 1–3 stars per clear.
 
-- Free: 3 battles a day (stored in the browser).
-- $9 pass (Gumroad license key): unlimited battles, 3 more species, name and color, weekly league entry that becomes a MICROCOSM short.
-- Share button makes a link that replays the exact same battle (same seed), free to watch.
+- Free: stages 1–5 (one boss). Full version (one-time Gumroad license key): stages 6–10, hard mode, 3 skins.
+- Price lives on Gumroad; `config.js` `PRICE_LABEL` only controls the text on the buttons.
+- Experiment: 2026-12-29 to 2027-01-05.
 
-All creatures, names and art are original. No server cost: static files on GitHub Pages, a free Cloudflare Worker for license checks, one Supabase table for the league list.
+All creatures, names and art are original. No server cost: static files on GitHub Pages, a free Cloudflare Worker for license checks.
 
 ## Files
-- `index.html`, `game.js`, `sim.js`, `config.js` — the game (config.js holds the public settings only)
-- `worker/worker.js` — Cloudflare Worker: `/unlock`, `/enter`, `/league`
-- `supabase/schema.sql` — league table (row level security on, no public access)
-- `docs/적용순서.md` — account setup steps, who does what
-- `docs/gumroad-상품문구.md` — Gumroad product copy (English + Korean)
-- `test/` — balance check, Worker test with fake Gumroad/Supabase, headless page test
+- `index.html`, `play.js` (screens, drawing, touch), `runner.js` (rules, stages, bosses), `config.js` (public settings only)
+- `worker/worker.js` — Cloudflare Worker: `/unlock` (Gumroad license check). `/enter` and `/league` are used only by the older colony game.
+- `colony/` — the earlier colony battle game, kept as it was
+- `supabase/schema.sql` — league table for the colony game
+- `docs/적용순서.md`, `docs/gumroad-상품문구.md`
+- `test/` — `runner_balance.js` (robot players on every stage), `runner_dom_test.js` (headless page test), `worker_test.mjs`, colony tests
 
-## Balance (node test/balance.js 1000, random colonies)
-Species win rate 45–56%, main-stat win rate 49–52%, average battle about 23 s.
+## Balance (node test/runner_balance.js, layouts picked by test/runner_layouts.js)
+- A robot that always picks the better gate and dodges what it can clears all 10 stages.
+- A "human-like" robot (better gate 4 times in 5, dodges most crowds, uses the one continue) clears: stage 1 100%, 2 93%, 3 (boss) 83%, 4 90%, 5 87%, 6 (boss) 80%, 7 77%, 8 70%, 9 57%, 10 (boss) 53%.
+- Stages last about 11–30 seconds.
