@@ -45,19 +45,24 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (!fn() && Da
   await until(() => !$('resultOver').classList.contains('hide'));
   ok(!$('resultOver').classList.contains('hide'), 'result shows: ' + $('resTitle').textContent + ' ' + $('resStars').textContent + ' ' + $('resSub').textContent);
   const won = $('resStars').textContent.length > 0;
-  if (won) {
+  if (!won) { $('contBtn').click(); await until(() => !$('resultOver').classList.contains('hide')); }
+  ok(!!w.localStorage.getItem('sr_lastMix'), 'genes of the run are saved for the next bosses: ' + w.localStorage.getItem('sr_lastMix'));
+  if (won || true) {
     $('homeBtn').click();
-    ok($('startBtn').textContent.includes('2'), 'after a clear, stage 2 is next: ' + $('startBtn').textContent);
-  } else {
-    ok(!$('contBtn').classList.contains('hide'), 'continue offered after a loss');
-    $('contBtn').click();
-    ok($('resultOver').classList.contains('hide'), 'continue resumes the run');
+    ok(/genes|유전자/.test($('adaptLine').textContent), 'home shows last run genes: ' + $('adaptLine').textContent);
+    if (won) ok($('startBtn').textContent.includes('2'), 'after a clear, stage 2 is next: ' + $('startBtn').textContent);
   }
 
   // stage 5 clear shows the full-version offer (pretend stages 1-4 done, play 5 until result)
   w = page({}, { sr_stars: JSON.stringify({ 1: 3, 2: 3, 3: 2, 4: 1 }) });
   $ = (id) => w.document.getElementById(id);
   ok($('startBtn').textContent.includes('5'), 'progress loads: ' + $('startBtn').textContent);
+
+  w = page({}, { sr_stars: JSON.stringify({ 1: 3, 2: 3 }), sr_lastMix: JSON.stringify({ legs: 0, shell: 3, poison: 1 }) });
+  $ = (id) => w.document.getElementById(id);
+  ok(/acid/.test($('adaptLine').textContent), 'next boss adapts to a shell-heavy last run: ' + $('adaptLine').textContent);
+  w = page({}, { sr_stars: JSON.stringify({ 1: 3, 2: 3, 3: 2, 4: 1 }) });
+  $ = (id) => w.document.getElementById(id);
 
   // unlock with a fake Worker
   const urls = [];

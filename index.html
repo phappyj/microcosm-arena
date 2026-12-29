@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>MICROCOSM 스웜 러너</title>
-<meta name="claude:search" content="A phone browser runner game: drag left and right to steer a glowing swarm of cells through number gates that add, multiply or cut its size, shoot rival crowds and beat three original bosses across ten stages. Dark teal petri-channel look with big counters and screen shake. Similar to hyper-casual crowd runner games.">
-<meta name="description" content="Drag to pick gates, grow your swarm, beat the boss. 10 stages, 3 bosses. MICROCOSM Swarm Runner.">
-<meta property="og:title" content="MICROCOSM 스웜 러너 · Swarm Runner">
+<title>MICROCOSM 진화 런너</title>
+<meta name="claude:search" content="A phone browser runner game: drag left and right to steer a glowing swarm of cells through gates that change its size or add genes (fast legs, hard shell, poison) that change how it looks and fights. Rival crowds of spiky, armored and rushing cells each fall to one gene, and three original bosses adapt to the genes you used last run. Dark teal petri-channel look. An evolution twist on crowd runner games.">
+<meta name="description" content="Pick gene gates, evolve your swarm, beat bosses that adapt to you. 10 stages, 3 bosses. MICROCOSM Evolution Runner.">
+<meta property="og:title" content="MICROCOSM 진화 런너 · Evolution Runner">
 <meta property="og:description" content="좌우로 끌어서 문을 고르고, 군단을 불려 보스를 깨세요.">
 <meta name="theme-color" content="#061317">
 <style>
@@ -49,7 +49,7 @@
   .hud b{font-size:16px}
   .chip{background:rgba(4,20,22,.72);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
   #quit{pointer-events:auto;background:rgba(4,20,22,.72);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:36px;font-size:14px}
-  .hint{position:absolute;left:0;right:0;bottom:calc(18% + env(safe-area-inset-bottom));text-align:center;font-weight:700;font-size:18px;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .6s}
+  .hint{position:absolute;left:12px;right:12px;bottom:calc(18% + env(safe-area-inset-bottom));text-align:center;font-weight:700;font-size:18px;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .6s}
   .over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(1,8,9,.66);padding:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 16px;width:100%;max-width:380px;text-align:center}
   .card h3{font-size:30px;margin:0}
@@ -72,11 +72,12 @@
 
 <section id="home" class="wrap">
   <header>
-    <h1>MICROCOSM <span data-t="title">스웜 러너</span><small data-t="subtitle">좌우로 끌어서 문을 고르고, 군단을 불려 보스를 깨요</small></h1>
+    <h1>MICROCOSM <span data-t="title">진화 런너</span><small data-t="subtitle">유전자 문을 골라 군단을 진화시키고, 나에게 적응하는 보스를 깨요</small></h1>
     <button class="lang" id="langBtn" type="button">EN</button>
   </header>
   <div class="hero"><canvas id="heroCv" width="360" height="220" aria-label="game preview"></canvas></div>
   <button class="btn primary" id="startBtn" type="button"></button>
+  <p class="fine" id="adaptLine"></p>
 
   <h2 data-t="stagesTitle">스테이지</h2>
   <div class="stages" id="stageGrid"></div>

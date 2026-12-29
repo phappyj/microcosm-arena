@@ -1,25 +1,25 @@
-# Gumroad 상품 문구 — MICROCOSM 스웜 러너 정식판
+# Gumroad 상품 문구 — MICROCOSM 진화 런너 정식판
 
 지금 쓰는 상품(microcosm-colony-pass)을 그대로 고쳐 쓰면 돼요. 상품 주소와 product_id가 그대로라서 게임과 Worker는 손댈 게 없어요.
 환불 문장은 Audit Kit 판매 문구 초안과 똑같이 맞췄어요. Audit Kit 쪽 문장도 아직 최종 확정 전이라, 바꾸시면 둘 다 같이 바꿔 주세요.
 
 상품 설정 (루루)
-- 이름: MICROCOSM Swarm Runner — Full Version
+- 이름: MICROCOSM Evolution Runner — Full Version
 - 가격: 1회 결제. 금액은 루루가 정해서 Gumroad에 넣어요 (방에서 이야기한 범위 $2.99~$4.99). 구독 아님
 - **License key 생성은 켜진 그대로 두기** (Content > License key)
 - 가격을 정하면 게임 `config.js`의 `PRICE_LABEL`에도 같은 금액을 넣어야 버튼에 가격이 보여요. 비워 두면 버튼에 가격 없이 "정식판 열기"만 보여요
-- 요약(Summary) 한 줄: Stages 6–10, two more bosses, hard mode and swarm skins.
+- 요약(Summary) 한 줄: Stages 6–10, two more adapting bosses, hard mode and swarm skins.
 - Content 칸: "Play here: https://phappyj.github.io/microcosm-arena/ — tap Unlock full version and paste your license key."
 
 ---
 
 ## English (paste this)
 
-# MICROCOSM Swarm Runner: Full Version
+# MICROCOSM Evolution Runner: Full Version
 
-**One-time purchase · unlocks the full MICROCOSM Swarm Runner web game**
+**One-time purchase · unlocks the full MICROCOSM Evolution Runner web game**
 
-Drag left and right to steer a glowing swarm through number gates. Add, multiply, cut, shoot the rival crowds and beat the boss. Stages 1 to 5, including the first boss, are free to play. The full version opens the rest.
+Drag left and right to steer a glowing swarm through gates. Number gates grow it; gene gates evolve it with fast legs, a hard shell or poison, and every gene changes how your cells look and fight. Each rival crowd falls to one gene, and the bosses adapt to the genes you used last run. Stages 1 to 5, including the first boss, are free to play. The full version opens the rest.
 
 ## What you get
 
@@ -48,11 +48,11 @@ Due to the digital nature of this product, all sales are final.
 
 ## 한국어 번역 (참고용)
 
-# MICROCOSM 스웜 러너 정식판
+# MICROCOSM 진화 런너 정식판
 
-**한 번 결제 · MICROCOSM 스웜 러너 웹 게임 전체 해금**
+**한 번 결제 · MICROCOSM 진화 런너 웹 게임 전체 해금**
 
-좌우로 끌어서 빛나는 세포 군단을 숫자 문으로 이끌어요. 더하고, 곱하고, 줄어들고, 적 군단을 쏘고, 보스를 깨요. 첫 보스가 나오는 스테이지 1~5는 무료예요. 정식판을 사면 나머지가 열려요.
+좌우로 끌어서 빛나는 세포 군단을 문으로 이끌어요. 숫자 문은 군단을 불리고, 유전자 문은 빠른 다리·단단한 껍질·독으로 군단을 진화시켜요. 유전자마다 세포 모양과 싸우는 방식이 바뀌어요. 적 군단마다 통하는 유전자가 있고, 보스는 지난 판에 쓴 유전자에 적응해요. 첫 보스가 나오는 스테이지 1~5는 무료예요. 정식판을 사면 나머지가 열려요.
 
 ## 받는 것
 

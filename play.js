@@ -1,4 +1,4 @@
-/* MICROCOSM 스웜 러너 — screens, drawing, touch, progress, full-version unlock. Rules live in runner.js. */
+/* MICROCOSM 진화 런너 — screens, drawing, touch, progress, full-version unlock. Rules live in runner.js. */
 (function () {
   'use strict';
   var C = window.MC_CONFIG || {};
@@ -8,7 +8,7 @@
   // ---------- text ----------
   var T = {
     ko: {
-      title: '스웜 러너', subtitle: '좌우로 끌어서 문을 고르고, 군단을 불려 보스를 깨요',
+      title: '진화 런너', subtitle: '유전자 문을 골라 군단을 진화시키고, 나에게 적응하는 보스를 깨요',
       stagesTitle: '스테이지', optionsTitle: '설정', footer: '모든 생물과 이름은 MICROCOSM이 직접 만든 거예요.',
       quit: '나가기', hint: '좌우로 끌어서 문을 고르세요',
       upsell: '스테이지 6~10과 보스 2마리는 정식판에서 열려요.',
@@ -16,14 +16,23 @@
       haveKey: '이미 사셨나요? 메일로 받은 라이선스 키를 넣어 주세요.', unlock: '정식판 열기', close: '닫기',
       start: function (n) { return '스테이지 ' + n + ' 시작'; },
       stage: function (n) { return '스테이지 ' + n; },
-      weapon: function (w) { return '무기 Lv' + w; },
+      genesHud: function (g) { return '다리 ' + g.legs + ' · 껍질 ' + g.shell + ' · 독 ' + g.poison; },
+      geneGate: { legs: '빠른 다리', shell: '단단한 껍질', poison: '독' },
+      genePop: function (gene, lv) { return { legs: '빠른 다리', shell: '단단한 껍질', poison: '독' }[gene] + ' Lv' + lv; },
+      geneTip: { legs: '질주떼를 먼저 쳐요', shell: '가시떼 피해를 막아요', poison: '갑각떼를 녹여요' },
+      kinds: { plain: '', spike: '가시', armor: '갑각', rush: '질주' },
+      firstStrike: function (n) { return '선제공격 −' + n; },
+      adaptMsg: { acid: '보스가 지난 판의 껍질에 적응했어요: 산성이라 껍질이 안 막아요', antitoxin: '보스가 지난 판의 독에 적응했어요: 독이 안 들어요', web: '보스가 지난 판의 빠른 다리에 적응했어요: 거미줄이 빨리 쏘기를 막아요' },
+      adaptName: { acid: '산성', antitoxin: '해독', web: '거미줄' },
+      nextAdapt: { acid: '다음 보스는 지난 판의 껍질에 적응해요 (산성)', antitoxin: '다음 보스는 지난 판의 독에 적응해요 (해독)', web: '다음 보스는 지난 판의 빠른 다리에 적응해요 (거미줄)' },
+      lastRun: function (g) { return '지난 판 유전자: 다리 ' + g.legs + ' · 껍질 ' + g.shell + ' · 독 ' + g.poison; },
       boss: '보스', locked: '정식판', notYet: '잠김',
       normal: '보통', hard: '하드 모드', hardLock: '하드 모드 · 정식판',
       vibOn: '진동 켜짐', vibOff: '진동 꺼짐',
       skins: ['청록 세포', '황금 세포', '보라 세포', '분홍 세포'],
       skinLock: '정식판',
       buyOpen: function (p) { return '정식판 열기' + (p ? ' · ' + p : ''); },
-      buyTitle: function (p) { return 'MICROCOSM 스웜 러너 정식판' + (p ? ' ' + p : '') + ' (한 번 결제)'; },
+      buyTitle: function (p) { return 'MICROCOSM 진화 런너 정식판' + (p ? ' ' + p : '') + ' (한 번 결제)'; },
       buyItems: ['스테이지 6~10 (보스 점액군주·심연핵 포함)', '하드 모드: 더 큰 적 군단과 더 센 보스', '군단 색 스킨 3가지'],
       buyBtn: 'Gumroad에서 구매하기',
       buyFine: '결제와 라이선스 키 발송은 Gumroad가 처리해요. 키는 이 휴대폰에만 저장돼요. 가격은 Gumroad 상품 페이지에 나온 금액이에요.',
@@ -35,13 +44,13 @@
       left: function (n) { return '남은 군단 ' + n + '마리'; },
       failSub: function (n) { return '스테이지 ' + n + '에서 졌어요'; },
       allClear: '모든 스테이지를 깼어요!',
-      wpnGate: '무기+1', bossHp: '체력',
+      bossHp: '체력',
       bosses: { sporeking: '포자왕', slimelord: '점액군주', abysscore: '심연핵' },
-      shareText: function (n, s, c) { return 'MICROCOSM 스웜 러너 스테이지 ' + n + ' ' + s + ' 군단 ' + c + '마리로 클리어'; },
+      shareText: function (n, s, c) { return 'MICROCOSM 진화 런너 스테이지 ' + n + ' ' + s + ' 군단 ' + c + '마리로 클리어'; },
       copied: '링크를 복사했어요.', bossIn: '보스 등장!'
     },
     en: {
-      title: 'Swarm Runner', subtitle: 'Drag to pick gates, grow your swarm, beat the boss',
+      title: 'Evolution Runner', subtitle: 'Pick gene gates, evolve your swarm, beat a boss that adapts to you',
       stagesTitle: 'Stages', optionsTitle: 'Options', footer: 'All creatures and names are original MICROCOSM designs.',
       quit: 'Quit', hint: 'Drag left or right to pick a gate',
       upsell: 'Stages 6–10 and 2 more bosses are in the full version.',
@@ -49,14 +58,23 @@
       haveKey: 'Already bought it? Paste the license key from your email.', unlock: 'Unlock full version', close: 'Close',
       start: function (n) { return 'Start stage ' + n; },
       stage: function (n) { return 'Stage ' + n; },
-      weapon: function (w) { return 'Weapon Lv' + w; },
+      genesHud: function (g) { return 'Legs ' + g.legs + ' · Shell ' + g.shell + ' · Poison ' + g.poison; },
+      geneGate: { legs: 'Fast legs', shell: 'Hard shell', poison: 'Poison' },
+      genePop: function (gene, lv) { return { legs: 'Fast legs', shell: 'Hard shell', poison: 'Poison' }[gene] + ' Lv' + lv; },
+      geneTip: { legs: 'Strikes rushers first', shell: 'Blocks spike damage', poison: 'Melts armored crowds' },
+      kinds: { plain: '', spike: 'Spike', armor: 'Armor', rush: 'Rush' },
+      firstStrike: function (n) { return 'First strike −' + n; },
+      adaptMsg: { acid: 'The boss adapted to your shells: acid, so shells stop nothing', antitoxin: 'The boss adapted to your poison: poison does nothing', web: 'The boss adapted to your fast legs: its web slows your shooting' },
+      adaptName: { acid: 'Acid', antitoxin: 'Antitoxin', web: 'Web' },
+      nextAdapt: { acid: 'Next boss adapts to your shells (acid)', antitoxin: 'Next boss adapts to your poison (antitoxin)', web: 'Next boss adapts to your fast legs (web)' },
+      lastRun: function (g) { return 'Last run genes: Legs ' + g.legs + ' · Shell ' + g.shell + ' · Poison ' + g.poison; },
       boss: 'Boss', locked: 'Full', notYet: 'Locked',
       normal: 'Normal', hard: 'Hard mode', hardLock: 'Hard mode · Full',
       vibOn: 'Vibration on', vibOff: 'Vibration off',
       skins: ['Teal cells', 'Gold cells', 'Violet cells', 'Pink cells'],
       skinLock: 'Full',
       buyOpen: function (p) { return 'Unlock full version' + (p ? ' · ' + p : ''); },
-      buyTitle: function (p) { return 'MICROCOSM Swarm Runner full version' + (p ? ' ' + p : '') + ' (one-time)'; },
+      buyTitle: function (p) { return 'MICROCOSM Evolution Runner full version' + (p ? ' ' + p : '') + ' (one-time)'; },
       buyItems: ['Stages 6–10 (bosses Slime Lord and Abyss Core)', 'Hard mode: bigger rival crowds, tougher bosses', '3 swarm color skins'],
       buyBtn: 'Buy on Gumroad',
       buyFine: 'Payment and the license key are handled by Gumroad. Your key is stored only on this phone. The price is the one shown on the Gumroad page.',
@@ -68,9 +86,9 @@
       left: function (n) { return n + ' left in your swarm'; },
       failSub: function (n) { return 'Lost on stage ' + n; },
       allClear: 'You beat every stage!',
-      wpnGate: 'Gun +1', bossHp: 'HP',
+      bossHp: 'HP',
       bosses: { sporeking: 'Spore King', slimelord: 'Slime Lord', abysscore: 'Abyss Core' },
-      shareText: function (n, s, c) { return 'MICROCOSM Swarm Runner stage ' + n + ' ' + s + ' cleared with ' + c + ' left'; },
+      shareText: function (n, s, c) { return 'MICROCOSM Evolution Runner stage ' + n + ' ' + s + ' cleared with ' + c + ' left'; },
       copied: 'Link copied.', bossIn: 'Boss!'
     }
   };
@@ -84,6 +102,8 @@
 
   var SKINS = ['#62f0d0', '#ffd25e', '#c79bff', '#ff8fb6'];
   var FOE = '#ff9447', GOOD = '#4aa8ff', BAD = '#ff5d7a';
+  var GENE_COL = { legs: '#4fd1ff', shell: '#d8b27a', poison: '#a6e05a' };
+  var KIND_COL = { plain: '#ff9447', spike: '#ff7a3d', armor: '#b98a5e', rush: '#ff5d7a' };
 
   // ---------- GA4 (only if an ID is set; never sends keys) ----------
   function track(name, params) { if (window.gtag && C.GA4_ID) window.gtag('event', name, params || {}); }
@@ -102,6 +122,7 @@
   var hard = full && !!store.get('hard', false);
   var skin = full ? store.get('skin', 0) : 0;
   var vib = store.get('vib', true);
+  var lastMix = store.get('lastMix', null);
   var chosen = nextStage();
 
   function cleared(n) { return !!stars[(hard ? 'h' : '') + n]; }
@@ -141,6 +162,8 @@
     var open = maxOpen();
     if (chosen > open) chosen = open;
     $('startBtn').textContent = t('start')(chosen);
+    var ad = R.adaptFrom(lastMix);
+    $('adaptLine').textContent = lastMix ? t('lastRun')(lastMix) + (ad ? ' · ' + t('nextAdapt')[ad] : '') : '';
     var grid = $('stageGrid'); grid.innerHTML = '';
     for (var n = 1; n <= R.STAGES; n++) (function (n) {
       var b = document.createElement('button');
@@ -200,28 +223,62 @@
   cv.width = W * dpr; cv.height = H * dpr;
   var sprites = {};
 
-  function sprite(color, r, spiky) {
-    var key = color + '|' + r + '|' + (spiky ? 1 : 0);
+  // shape: 'cell' (your swarm, drawn by its genes), or a rival kind: 'plain', 'spike', 'armor', 'rush'
+  function sprite(color, r, shape, genes) {
+    genes = genes || { legs: 0, shell: 0, poison: 0 };
+    var key = color + '|' + r + '|' + shape + '|' + genes.legs + genes.shell + genes.poison;
     if (sprites[key]) return sprites[key];
-    var pad = r * 1.6, size = Math.ceil((r + pad) * 2 * dpr);
+    var pad = r * 1.8, size = Math.ceil((r + pad) * 2 * dpr);
     var c = document.createElement('canvas'); c.width = c.height = size;
-    var g = c.getContext('2d'), m = size / 2, rr = r * dpr;
+    var g = c.getContext('2d'), m = size / 2, rr = r * dpr, i, a;
+    var glow = shape === 'cell' && genes.poison ? GENE_COL.poison : color;
     var grad = g.createRadialGradient(m, m, 0, m, m, (r + pad) * dpr);
-    grad.addColorStop(0, color + '99'); grad.addColorStop(0.4, color + '2a'); grad.addColorStop(1, color + '00');
+    grad.addColorStop(0, glow + (genes.poison ? 'cc' : '99')); grad.addColorStop(0.4, glow + '2a'); grad.addColorStop(1, glow + '00');
     g.fillStyle = grad; g.fillRect(0, 0, size, size);
+    if (shape === 'cell' && genes.legs) {          // little legs and a tail: the more levels, the longer
+      g.strokeStyle = GENE_COL.legs; g.lineWidth = Math.max(1, rr * 0.22); g.lineCap = 'round';
+      for (i = 0; i < 4; i++) {
+        a = Math.PI * (0.15 + 0.23 * i);
+        var len = rr * (0.7 + 0.35 * genes.legs);
+        g.beginPath(); g.moveTo(m + Math.cos(a) * rr, m + Math.sin(a) * rr * 0.4); g.lineTo(m + Math.cos(a) * (rr + len), m + Math.sin(a) * (rr * 0.4) + len * 0.6); g.stroke();
+        g.beginPath(); g.moveTo(m - Math.cos(a) * rr, m + Math.sin(a) * rr * 0.4); g.lineTo(m - Math.cos(a) * (rr + len), m + Math.sin(a) * (rr * 0.4) + len * 0.6); g.stroke();
+      }
+    }
     g.fillStyle = color; g.beginPath();
-    if (spiky) {
-      for (var i = 0; i < 14; i++) {
-        var a = i / 14 * Math.PI * 2, rad = i % 2 ? rr * 0.7 : rr * 1.15;
+    if (shape === 'spike') {
+      for (i = 0; i < 14; i++) {
+        a = i / 14 * Math.PI * 2; var rad = i % 2 ? rr * 0.7 : rr * 1.25;
         if (i === 0) g.moveTo(m + Math.cos(a) * rad, m + Math.sin(a) * rad); else g.lineTo(m + Math.cos(a) * rad, m + Math.sin(a) * rad);
       }
       g.closePath();
+    } else if (shape === 'armor') {
+      for (i = 0; i < 6; i++) { a = i / 6 * Math.PI * 2 + Math.PI / 6; if (i === 0) g.moveTo(m + Math.cos(a) * rr * 1.15, m + Math.sin(a) * rr * 1.15); else g.lineTo(m + Math.cos(a) * rr * 1.15, m + Math.sin(a) * rr * 1.15); }
+      g.closePath();
+    } else if (shape === 'rush') {
+      g.moveTo(m, m + rr * 1.5); g.quadraticCurveTo(m + rr * 1.1, m - rr * 0.2, m, m - rr * 1.1); g.quadraticCurveTo(m - rr * 1.1, m - rr * 0.2, m, m + rr * 1.5);
     } else g.arc(m, m, rr, 0, Math.PI * 2);
     g.fill();
+    if (shape === 'armor') { g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = Math.max(1, rr * 0.18); g.beginPath(); g.moveTo(m - rr * 0.8, m); g.lineTo(m + rr * 0.8, m); g.moveTo(m, m - rr * 0.8); g.lineTo(m, m + rr * 0.8); g.stroke(); }
+    if (shape === 'cell' && genes.shell) {         // shell: a plated ring, thicker per level
+      g.strokeStyle = GENE_COL.shell; g.lineWidth = Math.max(1, rr * (0.18 + 0.14 * genes.shell));
+      g.beginPath();
+      for (i = 0; i < 6; i++) { a = i / 6 * Math.PI * 2; if (i === 0) g.moveTo(m + Math.cos(a) * rr * 1.05, m + Math.sin(a) * rr * 1.05); else g.lineTo(m + Math.cos(a) * rr * 1.05, m + Math.sin(a) * rr * 1.05); }
+      g.closePath(); g.stroke();
+    }
+    if (shape === 'cell' && genes.poison) {        // poison: a green core
+      g.fillStyle = GENE_COL.poison; g.beginPath(); g.arc(m + rr * 0.15, m + rr * 0.15, rr * (0.22 + 0.1 * genes.poison), 0, Math.PI * 2); g.fill();
+    }
     g.fillStyle = 'rgba(255,255,255,.6)';
-    g.beginPath(); g.arc(m - rr * 0.3, m - rr * 0.35, rr * 0.32, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(m - rr * 0.3, m - rr * 0.35, rr * 0.3, 0, Math.PI * 2); g.fill();
     sprites[key] = { c: c, half: size / 2 / dpr };
     return sprites[key];
+  }
+
+  // small symbol drawn on gene gates
+  function geneIcon(gene, x, y, r) {
+    var sp = sprite('#eaf6f4', 6, 'cell', { legs: gene === 'legs' ? 2 : 0, shell: gene === 'shell' ? 2 : 0, poison: gene === 'poison' ? 2 : 0 });
+    var s2 = sp.half * r / 6;
+    ctx.drawImage(sp.c, x - s2, y - s2, s2 * 2, s2 * 2);
   }
 
   var cam = { z: 0, x: 0, shake: 0, sx: 0, sy: 0 };
@@ -269,16 +326,17 @@
     if (gt.op === 'add') return (gt.v >= 0 ? '+' : '−') + Math.abs(gt.v);
     if (gt.op === 'mul') return '×' + gt.v;
     if (gt.op === 'div') return '÷' + gt.v;
-    return t('wpnGate');
+    return t('geneGate')[gt.v];
   }
-  function gateGood(gt) { return gt.op === 'mul' || gt.op === 'wpn' || (gt.op === 'add' && gt.v >= 0); }
+  function gateGood(gt) { return gt.op === 'mul' || gt.op === 'gene' || (gt.op === 'add' && gt.v >= 0); }
+  function gateColor(gt) { return gt.op === 'gene' ? GENE_COL[gt.v] : gateGood(gt) ? GOOD : BAD; }
 
   function drawGates(it, now) {
     for (var k = 0; k < 2; k++) {
       var gt = it.gates[k];
       var l = proj(gt.x0 + 6, it.z), r = proj(gt.x1 - 6, it.z);
       if (!l) return;
-      var hgt = 92 * l.p, col = gateGood(gt) ? GOOD : BAD;
+      var hgt = 92 * l.p, col = gateColor(gt);
       var flash = gt.flash && now - gt.flash < 0.12;
       ctx.globalAlpha = it.used ? 0.18 : 0.78;
       ctx.fillStyle = flash ? '#ffffff' : col;
@@ -287,9 +345,19 @@
       ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1, 2.5 * l.p);
       roundRect(l.x, l.y - hgt, r.x - l.x, hgt, 8 * l.p); ctx.stroke();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 ' + Math.round((gt.op === 'wpn' ? 26 : 40) * l.p) + 'px system-ui,sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(gateLabel(gt), (l.x + r.x) / 2, l.y - hgt / 2);
+      if (gt.op === 'gene') {
+        ctx.fillStyle = '#062022';
+        ctx.font = '800 ' + Math.round(22 * l.p) + 'px system-ui,sans-serif';
+        ctx.fillText(gateLabel(gt), (l.x + r.x) / 2, l.y - hgt * 0.62);
+        ctx.font = '900 ' + Math.round(30 * l.p) + 'px system-ui,sans-serif';
+        var maxed = game && running && game.genes[gt.v] >= R.MAX_GENE;
+        ctx.fillText(maxed ? 'MAX +5' : '+1', (l.x + r.x) / 2, l.y - hgt * 0.28);
+        geneIcon(gt.v, (l.x + r.x) / 2 - (r.x - l.x) * 0.32, l.y - hgt * 0.3, 11 * l.p);
+      } else {
+        ctx.font = '800 ' + Math.round(40 * l.p) + 'px system-ui,sans-serif';
+        ctx.fillText(gateLabel(gt), (l.x + r.x) / 2, l.y - hgt / 2);
+      }
       ctx.globalAlpha = 1;
     }
   }
@@ -310,17 +378,18 @@
   }
 
   // place n dots inside a box in a stable pattern (golden angle)
-  function cluster(cx, cz, rx, rz, n, color, spiky, time, wob) {
-    var vis = Math.min(n, spiky ? 70 : 130);
+  function cluster(cx, cz, rx, rz, n, color, shape, time, wob, genes, tox) {
+    var vis = Math.min(n, shape === 'cell' ? 130 : 70);
+    var sp = sprite(color, 6, shape, genes);
     for (var i = 0; i < vis; i++) {
       var f = Math.sqrt((i + 0.5) / vis), a = i * 2.39996;
       var x = cx + Math.cos(a) * f * rx + Math.sin(time * 6 + i) * wob;
       var z = cz + Math.sin(a) * f * rz;
       var p = proj(x, z);
       if (!p) continue;
-      var sp = sprite(color, 6, spiky);
       var s = sp.half * p.p * 1.25;
       ctx.drawImage(sp.c, p.x - s, p.y - s - Math.abs(Math.sin(time * 9 + i)) * 3 * p.p, s * 2, s * 2);
+      if (tox && i % 4 === 0) { ctx.fillStyle = GENE_COL.poison; ctx.beginPath(); ctx.arc(p.x + 3 * p.p, p.y - s - 4 * p.p - (time * 20 + i * 7) % (10 * p.p), 1.6 * p.p + 0.6, 0, Math.PI * 2); ctx.fill(); }
     }
   }
 
@@ -358,9 +427,10 @@
       else if (it.k === 'mob' && it.n > 0 && !it.done || (it === g.fightWith && it.n > 0)) {
         var cx = (it.x0 + it.x1) / 2, rx = (it.x1 - it.x0) / 2 - 12;
         var rz = Math.min(60, 12 + Math.sqrt(it.n) * 3);
-        cluster(cx, it.z + rz, rx, rz, it.n, FOE, true, time, 1.5);
+        cluster(cx, it.z + rz, rx, rz, it.n, KIND_COL[it.kind] || FOE, it.kind || 'plain', time, it.kind === 'rush' ? 3 : 1.5, null, it.tox > 0);
         var lp = proj(cx, it.z + rz * 2 + 10);
-        if (lp) label(String(it.n), lp.x, lp.y - 36 * lp.p, Math.max(14, Math.round(38 * lp.p)), '#ffd2b0');
+        var kl = t('kinds')[it.kind] || '';
+        if (lp && lp.p > 0.3) label((kl ? kl + ' ' : '') + it.n, lp.x, lp.y - 36 * lp.p, Math.max(14, Math.round(36 * lp.p)), it.tox > 0 ? '#d6ff9e' : '#ffd2b0');
       }
     });
 
@@ -377,7 +447,7 @@
     // swarm
     if (g.count > 0) {
       var spread = g.spread();
-      cluster(g.x, g.z, spread, spread * 0.55, g.count, col, false, time, 1.2);
+      cluster(g.x, g.z, spread, spread * 0.55, g.count, col, 'cell', time, 1.2, g.genes);
       var sp = proj(g.x, g.z + spread * 0.6);
       label(String(g.count), sp.x, sp.y - 58 * sp.p, 34, '#ffffff');
     }
@@ -407,6 +477,13 @@
     var r = 95 * p.p * pulse;
     var cx = p.x, cy = p.y - r * 0.9;
     var tone = b.id === 'sporeking' ? '#b6e35a' : b.id === 'slimelord' ? '#5ad1b0' : '#a25cff';
+    var ADAPT_TONE = { acid: '#e8ff3a', antitoxin: '#bfe9ff', web: '#e9e3ff' };
+    if (b.adapt) tone = ADAPT_TONE[b.adapt];
+    if (b.adapt === 'web') {                      // web strands around the boss
+      ctx.strokeStyle = 'rgba(233,227,255,.45)'; ctx.lineWidth = 1;
+      for (var k = 0; k < 10; k++) { var wa = k / 10 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(wa) * r * 2.1, cy + Math.sin(wa) * r * 1.4); ctx.stroke(); }
+      for (var q = 1; q <= 3; q++) { ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.7 * q, r * 0.47 * q, 0, 0, Math.PI * 2); ctx.stroke(); }
+    }
     // tendrils
     ctx.strokeStyle = tone; ctx.lineWidth = Math.max(2, 9 * p.p); ctx.lineCap = 'round';
     for (var i = 0; i < 7; i++) {
@@ -422,8 +499,13 @@
     ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = Math.max(1, 4 * p.p);
     ctx.beginPath(); ctx.arc(cx + r * 0.15, cy + r * 0.1, r * 0.38, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.arc(cx + r * 0.15, cy + r * 0.1, r * 0.18, 0, Math.PI * 2); ctx.stroke();
+    if (b.adapt === 'acid') {                     // acid drips
+      ctx.fillStyle = ADAPT_TONE.acid;
+      for (var d = 0; d < 6; d++) { var dx = cx - r * 0.7 + d * r * 0.28, dy = cy + r * 0.8 + ((time * 40 + d * 17) % (r * 0.9)); ctx.beginPath(); ctx.arc(dx, dy, Math.max(1.5, 4 * p.p), 0, Math.PI * 2); ctx.fill(); }
+    }
+    if (b.tox > 0) { ctx.fillStyle = GENE_COL.poison; for (var e = 0; e < 5; e++) { ctx.beginPath(); ctx.arc(cx - r * 0.5 + e * r * 0.25, cy - r * 0.9 - ((time * 30 + e * 13) % (r * 0.6)), Math.max(1.5, 3 * p.p), 0, Math.PI * 2); ctx.fill(); } }
     // name and health
-    var name = t('bosses')[b.id];
+    var name = t('bosses')[b.id] + (b.adapt ? ' · ' + t('adaptName')[b.adapt] : '');
     label(name, cx, cy - r - 30 * p.p, Math.max(14, Math.round(30 * p.p)), '#ffffff');
     var bw = Math.max(90, 220 * p.p), by = cy - r - 12 * p.p;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(cx - bw / 2, by - 6, bw, 12);
@@ -432,7 +514,12 @@
   }
 
   // ---------- play loop ----------
-  var game = null, raf = 0, last = 0, acc = 0, time = 0, running = false, curStage = 1;
+  var game = null, raf = 0, last = 0, acc = 0, time = 0, running = false, curStage = 1, savedMix = false;
+  var hintTimer = 0;
+  function showHint(text, ms) {
+    var h = $('hint'); h.textContent = text; h.style.opacity = 1;
+    clearTimeout(hintTimer); hintTimer = setTimeout(function () { h.style.opacity = 0; }, ms || 2200);
+  }
 
   function fitCanvas() {
     var vw = window.innerWidth, vh = window.innerHeight;
@@ -442,15 +529,19 @@
   }
   window.addEventListener('resize', fitCanvas);
 
+  function keepMix() {   // remember the genes of a run that ended early (quit or retry)
+    if (game && !savedMix && game.t > 3) { lastMix = { legs: game.genes.legs, shell: game.genes.shell, poison: game.genes.poison }; store.set('lastMix', lastMix); savedMix = true; }
+  }
   function startStage(n) {
     if (needsFull(n)) { openBuy('stage_' + n); return; }
+    keepMix();
     curStage = n;
-    game = new R.Game(n, { hard: hard, seed: (Date.now() >>> 0) });
+    game = new R.Game(n, { hard: hard, seed: (Date.now() >>> 0), lastMix: lastMix });
+    savedMix = false;
     popups = []; parts = []; cam.x = 0; cam.shake = 0;
     $('home').classList.add('hide'); $('play').classList.remove('hide');
     $('resultOver').classList.add('hide');
-    $('hint').style.opacity = 1;
-    setTimeout(function () { $('hint').style.opacity = 0; }, 2200);
+    showHint(t('hint'), 2200);
     fitCanvas();
     track('play_start', { stage: n, hard: hard ? 1 : 0 });
     running = true; last = 0; acc = 0;
@@ -461,9 +552,16 @@
     while (game.events.length) {
       var e = game.events.shift();
       var sp = proj(game.x, game.z + 40) || { x: W / 2, y: H * 0.8 };
-      if (e.type === 'gate') {
+      if (e.type === 'gene') {
+        popup(t('genePop')(e.gene, e.level), GENE_COL[e.gene], sp.x, sp.y - 120, 30);
+        popup(t('geneTip')[e.gene], '#ffffff', sp.x, sp.y - 88, 18);
+        burst(sp.x, sp.y - 80, GENE_COL[e.gene], 24);
+        cam.shake = Math.max(cam.shake, 3); buzz([15, 30, 15]);
+      } else if (e.type === 'firstStrike') {
+        popup(t('firstStrike')(e.n), GENE_COL.legs, sp.x, sp.y - 140, 24);
+      } else if (e.type === 'gate') {
         var good = e.good;
-        var txt = e.text === 'wpn' ? t('wpnGate') : (e.diff >= 0 ? '+' : '−') + Math.abs(e.diff);
+        var txt = (e.diff >= 0 ? '+' : '−') + Math.abs(e.diff);
         popup(txt, good ? '#9fd8ff' : '#ff9eae', sp.x, sp.y - 110, 34);
         burst(sp.x, sp.y - 80, good ? GOOD : BAD, 18);
         if (!good) cam.shake = Math.max(cam.shake, 6);
@@ -479,6 +577,7 @@
         burst(sp.x, sp.y - 60, '#ffffff', 16);
       } else if (e.type === 'boss') {
         popup(t('bossIn'), '#ffd25e', W / 2, H * 0.42, 40); buzz([40, 60, 40]);
+        if (e.adapt) showHint(t('adaptMsg')[e.adapt], 3600);
       } else if (e.type === 'bossWarn') {
         cam.shake = Math.max(cam.shake, 3);
       } else if (e.type === 'bossSlam') {
@@ -504,7 +603,7 @@
     handleEvents();
     drawGame(game, time);
     $('hudStage').textContent = t('stage')(curStage) + (hard ? ' · ' + t('hard') : '');
-    $('hudWeapon').textContent = t('weapon')(game.weapon);
+    $('hudWeapon').textContent = t('genesHud')(game.genes);
     raf = requestAnimationFrame(loop);
   }
 
@@ -530,6 +629,8 @@
   // ---------- result ----------
   function showResult() {
     var g = game, won = g.phase === 'win';
+    // the bosses of the next run adapt to the genes of this one (saved once per run)
+    if (!savedMix && (won || !g.canContinue())) { lastMix = { legs: g.genes.legs, shell: g.genes.shell, poison: g.genes.poison }; store.set('lastMix', lastMix); savedMix = true; }
     $('resultOver').classList.remove('hide');
     $('shareMsg').textContent = ''; $('shareLink').classList.add('hide');
     $('resTitle').textContent = won ? t('clear') : t('fail');
@@ -562,6 +663,7 @@
   $('homeBtn').onclick = goHome;
   $('quit').onclick = goHome;
   function goHome() {
+    keepMix();
     running = false; cancelAnimationFrame(raf);
     $('play').classList.add('hide'); $('home').classList.remove('hide');
     chosen = Math.min(maxOpen(), full ? R.STAGES : R.FREE_STAGES);
@@ -624,8 +726,8 @@
     if (!demo || demo.phase === 'win' || demo.phase === 'fail' || demo.z > 2600) demo = new R.Game(2, { seed: 5 });
     var gate = demo.stage.items.find(function (it) { return it.k === 'gates' && !it.used && it.z > demo.z; });
     if (gate) {
-      var a = R.applyGate(demo.count, gate.gates[0]) + (gate.gates[0].op === 'wpn' ? 30 : 0);
-      var b = R.applyGate(demo.count, gate.gates[1]) + (gate.gates[1].op === 'wpn' ? 30 : 0);
+      var a = R.applyGate(demo.count, gate.gates[0]) + (gate.gates[0].op === 'gene' ? 25 : 0);
+      var b = R.applyGate(demo.count, gate.gates[1]) + (gate.gates[1].op === 'gene' ? 25 : 0);
       demo.setTarget(a >= b ? -75 : 75);
     }
     demo.step(); demo.events.length = 0;
@@ -649,11 +751,11 @@
       .sort(function (a, b) { return b.z - a.z; })
       .forEach(function (it) {
         if (it.k === 'gates') drawGates(it, tm);
-        else if (it.k === 'mob' && it.n > 0 && !it.done) cluster((it.x0 + it.x1) / 2, it.z + 20, (it.x1 - it.x0) / 2 - 12, 20, it.n, FOE, true, tm, 1.5);
+        else if (it.k === 'mob' && it.n > 0 && !it.done) cluster((it.x0 + it.x1) / 2, it.z + 20, (it.x1 - it.x0) / 2 - 12, 20, it.n, KIND_COL[it.kind] || FOE, it.kind || 'plain', tm, 1.5);
       });
     if (g.count > 0) {
       var spread = g.spread();
-      cluster(g.x, g.z, spread, spread * 0.55, g.count, col, false, tm, 1.2);
+      cluster(g.x, g.z, spread, spread * 0.55, g.count, col, 'cell', tm, 1.2, g.genes);
       var sp = proj(g.x, g.z + spread * 0.6);
       label(String(g.count), sp.x, sp.y - 58 * sp.p, 34, '#ffffff');
     }

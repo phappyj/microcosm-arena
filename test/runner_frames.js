@@ -51,27 +51,36 @@ const ev = (type, x) => { const e = new w.Event(type, { bubbles: true }); e.clie
 ev('pointerdown', 100); ev('pointermove', 160); ev('pointerup', 160);
 w.tick(130); frames.push(save(w, '2-gate.png'));
 w.tick(160); frames.push(save(w, '3-crowd.png'));
-// boss stage
-w = page({ sr_stars: JSON.stringify({ 1: 3, 2: 3 }) });
-w.document.getElementById('startBtn').click();
-const R = w.Runner;
-function steer(w, n) { // plays like a careful player: better gate, dodge crowds it can dodge
+// stages with gene gates, rival kinds and an adapted boss, played by a careful robot
+const bots = require('./bots.js');
+function steer(w, n) {
+  const R = w.Runner;
   for (let i = 0; i < n; i++) {
-    const g = w.SR_TEST.game(); if (!g) return;
+    const g = w.SR_TEST.game(); if (!g || g.phase === 'win' || g.phase === 'fail') { w.tick(1); continue; }
     const ahead = g.stage.items.filter(it => it.z > g.z - 5 && !(it.used || it.done));
     const gate = ahead.find(it => it.k === 'gates'), mob = ahead.find(it => it.k === 'mob' && it.n > 0);
     let tx = g.tx;
-    if (gate) { const v = gate.gates.map(q => q.op === 'wpn' ? g.count * 1.35 + 5 : R.applyGate(g.count, q)); tx = v[0] >= v[1] ? -75 : 75; }
+    if (gate) {
+      const worth = (q) => q.op === 'gene' ? g.count * (1.06 + 0.22 * ahead.filter(m => m.k === 'mob' && R.COUNTER[m.kind] === q.v).slice(0, 3).length) : R.applyGate(g.count, q);
+      tx = worth(gate.gates[0]) >= worth(gate.gates[1]) ? -75 : 75;
+    }
     if (mob && (!gate || mob.z < gate.z) && mob.x1 - mob.x0 < 2 * R.LANE) tx = mob.x0 < 0 ? 75 : -75;
     g.setTarget(tx); w.tick(1);
   }
 }
-steer(w, 60 * 8); frames.push(save(w, '4-run-stage3.png'));
-let k = 0; while (w.SR_TEST.game().phase !== 'boss' && k++ < 60 * 30) steer(w, 1);
-steer(w, 60 * 3); frames.push(save(w, '5-boss.png'));
+w = page({ sr_stars: JSON.stringify({ 1: 3, 2: 3, 3: 3, 4: 3 }), sr_full: 'true' });
+w.document.getElementById('startBtn').click();   // stage 5: armor + rush crowds
+steer(w, 60 * 1); frames.push(save(w, '3b-gene-gate.png'));
+steer(w, 60 * 6); frames.push(save(w, '4-genes-kinds.png'));
+steer(w, 60 * 5); frames.push(save(w, '5-later.png'));
+w = page({ sr_stars: JSON.stringify({ 1: 3, 2: 3 }), sr_lastMix: JSON.stringify({ legs: 0, shell: 3, poison: 0 }) });
+w.document.getElementById('startBtn').click();   // stage 3 boss, adapted to a shell-heavy last run
+let k = 0; while (w.SR_TEST.game().phase !== 'boss' && k++ < 60 * 40) steer(w, 1);
+steer(w, 60 * 2); frames.push(save(w, '6-adapted-boss.png'));
 // contact sheet
 const sheet = createCanvas(380 * 3 + 40, frames[1].height * 2 + 30);
+frames.splice(3, 0);
 const sc = sheet.getContext('2d'); sc.fillStyle = '#222'; sc.fillRect(0, 0, sheet.width, sheet.height);
-frames.slice(1).forEach((f, i) => sc.drawImage(f, 10 + (i % 3) * 390, 10 + Math.floor(i / 3) * (f.height + 10)));
+frames.slice(2).forEach((f, i) => sc.drawImage(f, 10 + (i % 3) * 390, 10 + Math.floor(i / 3) * (f.height + 10)));
 fs.writeFileSync(path.join(out, 'sheet.png'), sheet.toBuffer('image/png'));
 console.log('saved', frames.length, 'frames, phone width 380px, height', frames[1].height);
