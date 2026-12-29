@@ -22,6 +22,9 @@ create table if not exists public.microcosm_league (
 
 alter table public.microcosm_league enable row level security;
 -- 정책(policy)을 일부러 만들지 않습니다: anon/authenticated 는 접근 불가, service_role(Worker)만 가능.
+-- 새 프로젝트에서는 service_role 권한이 자동으로 안 붙을 수 있어서 직접 줍니다:
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.microcosm_league to service_role;
 
 create index if not exists microcosm_league_week_idx on public.microcosm_league (week, created_at);
 
