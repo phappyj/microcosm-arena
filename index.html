@@ -2,171 +2,123 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MICROCOSM 군단 대결</title>
-<meta name="claude:search" content="A mobile browser game where you pick a species and set three numbers, colony size, body and aggression, then watch a 30-second simulated survival battle between two glowing colonies in a dark petri-dish arena. Free players get three battles a day; a pass unlocks more species and a weekly league. Similar to an auto-battler or ecosystem simulation.">
-<meta name="description" content="Build a tiny colony, set 3 numbers and watch a 30-second survival battle. MICROCOSM colony battle.">
-<meta property="og:title" content="MICROCOSM 군단 대결 · Colony Battle">
-<meta property="og:description" content="숫자 3개로 군단을 만들고 30초 생존 대결을 지켜보세요.">
-<meta name="theme-color" content="#0b1014">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>MICROCOSM 포자 포격전</title>
+<meta name="claude:search" content="A turn-based artillery duel for phone browsers: two living spore cannons take turns firing across a petri dish of agar. Drag back to set angle and power, read the wind that changes every turn, walk a little with limited fuel, and pick a spore shell, a splitting shot or a digger that bores through ground. Every blast leaves a crater. Dark teal lab look with screen shake and debris. Similar to classic turn-based artillery games.">
+<meta name="description" content="Turn-based artillery duel between two spore cannons. Wind, craters, three shells. MICROCOSM Spore Siege.">
+<meta property="og:title" content="MICROCOSM 포자 포격전 · Spore Siege">
+<meta property="og:description" content="바람을 읽고 각도와 힘을 정해 쏘는 차례 포격 대결이에요.">
+<meta name="theme-color" content="#061317">
 <style>
-  :root{--bg:#0b1014;--panel:#141c22;--line:#25313a;--text:#e8f0f2;--muted:#8fa3ad;--accent:#7fe3c4;--warn:#ffcf6b}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-  .wrap{max-width:420px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
-  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-  h1{font-size:19px;letter-spacing:.5px;margin:0}
-  h1 small{display:block;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0}
-  .lang{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:13px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-  .card h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .species{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .sp{position:relative;background:#0f161b;border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:left;color:var(--text);font:inherit}
-  .sp b{display:block;font-size:15px}
-  .sp span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-  .sp.on{border-color:var(--accent)}
-  .sp.lock{opacity:.6}
-  .sp .tag{position:absolute;top:8px;right:8px;font-size:11px;color:var(--warn)}
-  .stat{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
-  .stat:last-of-type{border-bottom:0}
-  .stat .lbl b{display:block}
-  .stat .lbl span{font-size:12px;color:var(--muted)}
-  .step{display:flex;align-items:center;gap:8px}
-  .step button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#0f161b;color:var(--text);font-size:20px}
-  .step output{width:26px;text-align:center;font-size:18px;font-weight:700}
-  .points{font-size:13px;color:var(--muted);margin-top:8px}
-  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:600 16px/1 inherit;font-family:inherit;margin-top:8px}
-  .primary{background:var(--accent);color:#06231a}
-  .ghost{background:#0f161b;color:var(--text);border:1px solid var(--line)}
-  .gold{background:var(--warn);color:#2a1d00}
-  .btn:disabled{opacity:.45}
-  .left{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
-  input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0f161b;color:var(--text);font:inherit}
-  .colors{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .colors button{width:32px;height:32px;border-radius:50%;border:2px solid transparent}
-  .colors button.on{border-color:#fff}
+  :root{--bg:#061317;--panel:#0d2228;--line:#1d3a42;--text:#eaf6f4;--muted:#8fb0b0;--me:#62f0d0;--foe:#ff8a6b;--gold:#ffd25e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+  button{font:inherit;color:inherit}
   .hide{display:none!important}
-  #arenaBox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#06090c}
-  canvas{display:block;width:100%;height:auto;touch-action:manipulation}
-  .hud{display:flex;justify-content:space-between;font-size:13px;margin:8px 2px}
-  .hud b{font-size:15px}
-  .timer{text-align:center;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
-  .result-title{font-size:30px;font-weight:800;text-align:center;margin:6px 0}
-  .result-sub{text-align:center;color:var(--muted);font-size:14px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .box{background:#0f161b;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
-  .box small{display:block;color:var(--muted);font-size:12px}
-  .box b{font-size:18px}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;z-index:9}
-  .sheet{background:var(--panel);border-top-left-radius:18px;border-top-right-radius:18px;max-width:420px;width:100%;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
-  .sheet h3{margin:0 0 6px;font-size:18px}
-  .sheet ul{padding-left:18px;margin:8px 0;color:var(--text)}
-  .sheet li{margin:4px 0}
-  .msg{font-size:13px;margin-top:8px;min-height:18px}
-  .msg.err{color:#ff9b9b}.msg.ok{color:var(--accent)}
-  .banner{background:#10221c;border:1px solid #23493d;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
-  .league li{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)}
-  .fine{font-size:12px;color:var(--muted);margin-top:8px}
-  a{color:var(--accent)}
+  .wrap{max-width:460px;margin:0 auto;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  h1{font-size:24px;line-height:1.1;margin:6px 0}
+  h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:4px}
+  .lang{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 10px;font-size:13px;min-height:40px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:17px;margin-top:10px;min-height:50px;text-align:center}
+  .primary{background:var(--me);color:#04261f}
+  .ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+  .btn:focus-visible,.ctl:focus-visible,.wpn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .how{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px}
+  .how ol{margin:0;padding-left:18px}.how li{margin:4px 0}
+  .fine{font-size:12px;color:var(--muted);margin-top:10px}
+  .hero{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-top:12px;background:#04100f}
+  canvas{display:block;width:100%;height:auto}
+  /* play */
+  .bars{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+  .bar{background:#081a1d;border:1px solid var(--line);border-radius:8px;height:10px;overflow:hidden;margin-top:3px}
+  .bar i{display:block;height:100%;transition:width .3s}
+  #hpMe i{background:var(--me)} #hpFoe i{background:var(--foe)}
+  .wind{text-align:center;font-weight:700;font-size:14px;white-space:nowrap}
+  .right{text-align:right}
+  #arena{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid var(--line);touch-action:none;background:#04100f}
+  #cv{touch-action:none}
+  .turn{margin-top:8px;font-weight:700;font-size:15px;min-height:22px}
+  .read{font-size:13px;color:var(--muted)}
+  .wpns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+  .wpn{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:8px 4px;font-size:13px;min-height:48px;line-height:1.2}
+  .wpn b{display:block;font-size:14px}
+  .wpn.on{border-color:var(--me)}
+  .wpn:disabled{opacity:.4}
+  .ctls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+  .ctl{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:46px;font-size:14px;font-weight:600;user-select:none;-webkit-user-select:none;touch-action:none}
+  .ctl:disabled{opacity:.4}
+  .fuel{font-size:12px;color:var(--muted);margin-top:6px}
+  .fuel .bar i{background:var(--gold)}
+  #fireBtn{font-size:19px}
+  #fireBtn:disabled{opacity:.4}
+  .over{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(1,8,9,.7);padding:16px;z-index:5}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 16px;width:100%;max-width:380px;text-align:center}
+  .card h3{font-size:30px;margin:0}
+  .card p{margin:6px 0;color:var(--muted)}
+  .msg{font-size:13px;min-height:18px;margin-top:8px;color:var(--me)}
+  input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#071a1e;color:var(--text);font-size:16px;margin-top:8px}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<section id="home" class="wrap">
   <header>
-    <h1>MICROCOSM <span data-t="title">군단 대결</span><small data-t="subtitle">숫자 3개로 만드는 30초 생존 대결</small></h1>
-    <button class="lang" id="langBtn">EN</button>
+    <h1>MICROCOSM <span data-t="title">포자 포격전</span><small data-t="subtitle">바람을 읽고 각도와 힘을 정해 상대 포자포를 맞혀요</small></h1>
+    <button class="lang" id="langBtn" type="button">EN</button>
   </header>
-
-  <!-- HOME -->
-  <section id="home">
-    <div class="banner hide" id="replayBanner">
-      <div id="replayText"></div>
-      <button class="btn ghost" id="replayWatch" data-t="replayWatch">대결 다시 보기 (무료)</button>
-      <button class="btn primary" id="replayChallenge" data-t="replayChallenge">이 군단에게 도전하기</button>
-    </div>
-
-    <div class="card">
-      <h2 data-t="pickSpecies">1. 종 고르기</h2>
-      <div class="species" id="speciesBox"></div>
-    </div>
-
-    <div class="card">
-      <h2 data-t="setStats">2. 숫자 3개 정하기</h2>
-      <div id="statsBox"></div>
-      <div class="points" id="pointsLeft"></div>
-    </div>
-
-    <div class="card" id="customCard">
-      <h2 data-t="custom">3. 군단 이름과 색</h2>
-      <input type="text" id="colonyName" maxlength="16" autocomplete="off">
-      <div class="colors" id="colorBox"></div>
-      <div class="fine" id="customLock"></div>
-    </div>
-
-    <button class="btn primary" id="startBtn" data-t="start">대결 시작</button>
-    <div class="left" id="playsLeft"></div>
-    <button class="btn gold" id="buyOpen"></button>
-
-    <div class="card hide" id="leagueCard" style="margin-top:12px">
-      <h2 data-t="league">이번 주 리그</h2>
-      <div class="fine" id="leagueInfo"></div>
-      <button class="btn ghost" id="enterLeague" data-t="enterLeague">이 군단으로 이번 주 리그 출전 등록</button>
-      <div class="msg" id="leagueMsg"></div>
-      <ul class="league" id="leagueList" style="list-style:none;padding:0;margin:8px 0 0"></ul>
-    </div>
-  </section>
-
-  <!-- BATTLE -->
-  <section id="battle" class="hide">
-    <div class="hud">
-      <div><span data-t="foeTop">상대 (위쪽, 네모)</span><br><b id="hudFoe"></b></div>
-      <div style="text-align:right"><span data-t="mineBottom">내 군단 (아래쪽, 동그라미)</span><br><b id="hudMine"></b></div>
-    </div>
-    <div id="arenaBox"><canvas id="cv" width="360" height="480"></canvas></div>
-    <div class="timer" id="timer"></div>
-    <button class="btn ghost" id="speedBtn" data-t="speed2">2배 빠르게 보기</button>
-  </section>
-
-  <!-- RESULT -->
-  <section id="result" class="hide">
-    <div class="card">
-      <div class="result-title" id="resTitle"></div>
-      <div class="result-sub" id="resSub"></div>
-      <div class="grid2">
-        <div class="box"><small data-t="mineLeft">내 군단 남은 수</small><b id="resMine"></b></div>
-        <div class="box"><small data-t="foeLeft">상대 남은 수</small><b id="resFoe"></b></div>
-        <div class="box"><small data-t="time">걸린 시간</small><b id="resTime"></b></div>
-        <div class="box"><small data-t="record">내 전적</small><b id="resRecord"></b></div>
-      </div>
-    </div>
-    <button class="btn primary" id="shareBtn" data-t="share">결과 공유하기</button>
-    <div class="msg ok" id="shareMsg"></div>
-    <input type="text" id="shareLink" class="hide" readonly aria-label="share link" style="margin-top:6px">
-    <a class="btn ghost" id="watchBtn" data-t="watch" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">MICROCOSM 다음 EP 보기</a>
-    <button class="btn ghost" id="againBtn" data-t="again">다시 하기</button>
-  </section>
-
-  <p class="fine" data-t="footer">모든 생물과 이름은 MICROCOSM이 직접 만든 것이에요. 대결 결과는 시뮬레이션이에요.</p>
-</div>
-
-<!-- BUY / UNLOCK SHEET -->
-<div class="modal hide" id="buyModal">
-  <div class="sheet">
-    <h3 id="buyTitle"></h3>
-    <ul id="buyList"></ul>
-    <a class="btn gold" id="buyBtn" target="_blank" rel="noopener" style="text-align:center;text-decoration:none"></a>
-    <div style="margin-top:14px;font-size:14px" data-t="haveKey">이미 사셨나요? 메일로 받은 라이선스 키를 넣어 주세요.</div>
-    <input type="text" id="keyInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off" autocapitalize="characters" style="margin-top:8px">
-    <button class="btn primary" id="keyBtn" data-t="unlock">출전권 열기</button>
-    <div class="msg" id="keyMsg"></div>
-    <p class="fine" id="buyFine"></p>
-    <button class="btn ghost" id="buyClose" data-t="close">닫기</button>
+  <div class="hero"><canvas id="heroCv" width="600" height="500" aria-label="game preview"></canvas></div>
+  <button class="btn primary" id="startBtn" type="button"></button>
+  <div class="how">
+    <ol>
+      <li data-t="how1">화면을 뒤로 당겨서 각도와 힘을 정하고 발사해요</li>
+      <li data-t="how2">바람은 차례마다 바뀌어요. 위쪽 화살표와 숫자를 보세요</li>
+      <li data-t="how3">분열탄은 셋으로 갈라지고, 굴착탄은 언덕을 뚫고 터져요</li>
+    </ol>
   </div>
-</div>
+  <p class="fine" id="recordLine"></p>
+  <p class="fine" data-t="footer">모든 생물과 이름은 MICROCOSM이 직접 만든 거예요.</p>
+</section>
+
+<section id="play" class="wrap hide">
+  <div class="bars">
+    <div><span id="meLabel"></span><div class="bar" id="hpMe"><i></i></div></div>
+    <div class="wind" id="windLabel"></div>
+    <div class="right"><span id="foeLabel"></span><div class="bar" id="hpFoe"><i></i></div></div>
+  </div>
+  <div id="arena"><canvas id="cv" width="600" height="500" aria-label="battlefield"></canvas></div>
+  <div class="turn" id="turnLabel"></div>
+  <div class="read" id="aimLabel"></div>
+  <div class="wpns" id="wpnRow"></div>
+  <div class="ctls">
+    <button class="ctl" id="angDown" type="button"></button>
+    <button class="ctl" id="angUp" type="button"></button>
+    <button class="ctl" id="powDown" type="button"></button>
+    <button class="ctl" id="powUp" type="button"></button>
+  </div>
+  <div class="ctls" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)">
+    <button class="ctl" id="walkL" type="button"></button>
+    <div class="fuel"><span id="fuelLabel"></span><div class="bar"><i id="fuelBar"></i></div></div>
+    <button class="ctl" id="walkR" type="button"></button>
+  </div>
+  <button class="btn primary" id="fireBtn" type="button" data-t="fire">발사</button>
+  <button class="btn ghost" id="quitBtn" type="button" data-t="quit">나가기</button>
+
+  <div class="over hide" id="resultOver">
+    <div class="card">
+      <h3 id="resTitle"></h3>
+      <p id="resSub"></p>
+      <button class="btn primary" id="nextBtn" type="button"></button>
+      <button class="btn ghost" id="shareBtn" type="button" data-t="share">결과 공유하기</button>
+      <div class="msg" id="shareMsg"></div>
+      <input type="text" id="shareLink" class="hide" readonly aria-label="share link">
+      <button class="btn ghost" id="homeBtn" type="button" data-t="home">처음으로</button>
+    </div>
+  </div>
+</section>
 
 <script src="config.js"></script>
-<script src="sim.js"></script>
-<script src="game.js"></script>
+<script src="artillery.js"></script>
+<script src="art-play.js"></script>
 </body>
 </html>

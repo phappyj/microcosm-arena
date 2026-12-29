@@ -1,20 +1,22 @@
-# MICROCOSM 군단 대결 (Colony Battle)
+# MICROCOSM 포자 포격전 (Spore Siege)
 
-A mobile-first browser game for the MICROCOSM channel. Pick a species, set 3 numbers (colony size, body, aggression; total 15 points) and watch a 30-second simulated survival battle on a canvas.
+A turn-based artillery duel for phone browsers. Two living spore cannons take turns firing across a petri dish of agar.
 
-- Free: 3 battles a day (stored in the browser).
-- $9 pass (Gumroad license key): unlimited battles, 3 more species, name and color, weekly league entry that becomes a MICROCOSM short.
-- Share button makes a link that replays the exact same battle (same seed), free to watch.
+- **Aim:** drag back on the field to set angle and power (fine-tune with the Angle/Power buttons or arrow keys). The first shot of each duel shows the whole arc; after that you read it yourself.
+- **Wind** changes every turn and is shown at the top as an arrow and a number. It grows a little as a duel goes on.
+- **Ground** is a bitmap of agar: every blast leaves a crater, cannons fall into holes, long falls hurt, and falling off the dish ends the duel.
+- **Shells:** spore shell (basic, unlimited), split shot (breaks into three after the top of its arc, 2 per duel), digger (bores through hills, then bursts, 2 per duel).
+- **Move** left/right with limited fuel each turn.
+- **Rival:** a computer cannon that searches for a good shot, then aims with an error that shrinks each shot it takes and with its level. Win and the next rival is one level higher.
+- Feedback: screen shake, flash, flying debris, damage numbers, phone vibration.
+- GA4 (`config.js`): `play_start`, `weapon_use`, `match_end`, `level_reached`, `share_click`. No payment.
 
-All creatures, names and art are original. No server cost: static files on GitHub Pages, a free Cloudflare Worker for license checks, one Supabase table for the league list.
+All creatures, names, art and maps are original; only the genre's rules are shared with other artillery games. No server, no cost: static files on GitHub Pages.
 
 ## Files
-- `index.html`, `game.js`, `sim.js`, `config.js` — the game (config.js holds the public settings only)
-- `worker/worker.js` — Cloudflare Worker: `/unlock`, `/enter`, `/league`
-- `supabase/schema.sql` — league table (row level security on, no public access)
-- `docs/적용순서.md` — account setup steps, who does what
-- `docs/gumroad-상품문구.md` — Gumroad product copy (English + Korean)
-- `test/` — balance check, Worker test with fake Gumroad/Supabase, headless page test
-
-## Balance (node test/balance.js 1000, random colonies)
-Species win rate 45–56%, main-stat win rate 49–52%, average battle about 23 s.
+- `index.html`, `art-play.js` (screens, drawing, touch, rival turns), `artillery.js` (rules: terrain, shells, wind, falling, rival aim), `config.js` (public settings only)
+- `colony/` — the earlier colony battle game, kept as it was
+- `worker/`, `supabase/` — license check and league table for the colony game (not used by this game)
+- `test/art_sim.js` — computer vs computer duels, shells, fuel
+- `test/art_dom_test.js` — headless page test (`NODE_PATH=<jsdom>/node_modules`)
+- `test/art_frames.js` — draws real frames at 380 px (`NODE_PATH` with jsdom and @napi-rs/canvas)
