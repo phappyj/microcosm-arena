@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
-function page(store) {
+function page(store, cfg) {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
   const dom = new JSDOM(html, { url: 'https://phappyj.github.io/microcosm-arena/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
@@ -17,7 +17,9 @@ function page(store) {
   w.navigator.vibrate = () => true;
   w.scrollTo = () => {};
   w.gtagEvents = [];
-  w.eval(fs.readFileSync(path.join(root, 'config.js'), 'utf8'));
+  w.open = (u) => { w.opened = (w.opened || []).concat(u); return null; };
+  if (cfg && cfg.sdk) w.CrazyGames = { SDK: cfg.sdk };
+  w.eval(cfg && cfg.config ? cfg.config : fs.readFileSync(path.join(root, 'config.js'), 'utf8'));
   w.eval(fs.readFileSync(path.join(root, 'artillery.js'), 'utf8'));
   w.eval(fs.readFileSync(path.join(root, 'quests.js'), 'utf8'));
   w.eval(fs.readFileSync(path.join(root, 'art-play.js'), 'utf8'));
@@ -94,6 +96,37 @@ async function playOut(w, lv) {
   w.SS_TEST.openMap(); $('mapBack').click();
   $('langBtn').click();
   ok(/Continue adventure|Adventure/.test($('advBtn').textContent) && /Daily quests/.test($('dailyBox').textContent), 'English texts: ' + $('advBtn').textContent);
+  // the blimp in the sky shows our own sites; a tap on it opens the site and records a click
+  w = page({ ss_lang: '"ko"' });
+  $ = (id) => w.document.getElementById(id);
+  w.SS_TEST.startFree();
+  await wait(80);
+  const b = w.SS_TEST.blimp();
+  ok(b && /aicostdesk|cheatkey/.test(b.ad.url) && w.gtagEvents.includes('sky_ad_view'), 'sky blimp shows our site: ' + (b && b.ad.brand));
+  b.rect = { x0: 100, y0: 40, x1: 300, y1: 100 };
+  $('cv').getBoundingClientRect = () => ({ left: 0, top: 0, width: 600, height: 500 });
+  const ev2 = (type, x, y) => { const e = new w.Event(type, { bubbles: true }); e.clientX = x; e.clientY = y; e.pointerId = 1; $('arena').dispatchEvent(e); };
+  w.SS_TEST.blimp().rect = { x0: 100, y0: 40, x1: 300, y1: 100 };
+  ev2('pointerdown', 200, 70); w.SS_TEST.blimp().rect = { x0: 100, y0: 40, x1: 300, y1: 100 }; ev2('pointerup', 202, 71);
+  ok((w.opened || []).length === 1 && /utm_source=spore_siege/.test(w.opened[0]) && w.gtagEvents.includes('sky_ad_click'), 'tap on blimp opens the site with a click event: ' + (w.opened || [])[0]);
+  ev2('pointerdown', 200, 300); ev2('pointermove', 150, 360); ev2('pointerup', 150, 360);
+  ok((w.opened || []).length === 1, 'aiming drag does not open the ad');
+  // CrazyGames build: SDK ads between rounds, no blimp, no share, no GA4
+  const calls = [];
+  const sdk = { environment: 'crazygames', init: () => Promise.resolve(), game: { gameplayStart: () => calls.push('start'), gameplayStop: () => calls.push('stop') },
+    ad: { requestAd: (kind, cb) => { calls.push('ad:' + kind); setTimeout(() => { cb.adStarted(); cb.adFinished(); }, 5); } } };
+  const cgConfig = fs.readFileSync(path.join(root, 'config.js'), 'utf8').replace(/PLATFORM: '[a-z]+'/, "PLATFORM: 'crazygames'").replace(/GA4_ID: '[^']*'/, "GA4_ID: ''");
+  w = page({ ss_lang: '"en"' }, { sdk, config: cgConfig });
+  $ = (id) => w.document.getElementById(id);
+  await wait(20);
+  w.SS_TEST.startFree();
+  ok(!w.SS_TEST.blimp() && calls.includes('start'), 'CrazyGames: no blimp, gameplay start sent');
+  await playOut(w, 9);
+  ok(calls.includes('stop') && $('shareBtn').classList.contains('hide'), 'CrazyGames: gameplay stop at the result, no share button');
+  $('nextBtn').click();
+  await until(() => w.SS_TEST.match().phase === 'aim' && w.SS_TEST.match().units[0].shots === 0, 3000);
+  ok(calls.includes('ad:midgame') && w.SS_TEST.match().units[0].shots === 0, 'CrazyGames: a midgame ad plays before the next round: ' + calls.join(','));
+  ok(!w.document.querySelector('script[src*="googletagmanager"]') && !w.dataLayer, 'CrazyGames: our GA4 is off');
   console.log('done'); process.exit(process.exitCode || 0);
 })().catch(e => { console.error(e); process.exit(1); });
 function Q_stage2Open(p) { return !!(p.stars[1] && p.stars[1][0]); }
