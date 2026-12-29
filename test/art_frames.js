@@ -27,6 +27,7 @@ w.HTMLCanvasElement.prototype.getContext = function () {
 };
 w.document.getElementById('cv').width = 1200; w.document.getElementById('cv').height = 1000;
 w.document.getElementById('heroCv').width = 1200; w.document.getElementById('heroCv').height = 1000;
+w.scrollTo = () => {};
 let now = 0, rafs = [];
 w.requestAnimationFrame = (f) => { rafs.push(f); return rafs.length; };
 w.cancelAnimationFrame = () => {};
@@ -36,37 +37,53 @@ w.clearTimeout = () => {};
 const tick = (n) => { for (let i = 0; i < n; i++) { now += 1000 / 60; const fs2 = rafs; rafs = []; fs2.forEach(f => f(now)); for (let j = timers.length - 1; j >= 0; j--) if (timers[j].at <= now) { const t = timers.splice(j, 1)[0]; t.f(); } } };
 w.eval(fs.readFileSync(path.join(root, 'config.js'), 'utf8').replace("'G-B5BGR5PRFN'", "''"));
 w.eval(fs.readFileSync(path.join(root, 'artillery.js'), 'utf8'));
+w.eval(fs.readFileSync(path.join(root, 'quests.js'), 'utf8'));
+w.localStorage.setItem('ss_lang', '"ko"');
+w.localStorage.setItem('ss_prog', JSON.stringify({ coins: 140, stars: { 1: [true, true, true], 2: [true, true, false], 3: [true, false, true], 4: [true, false, false], 5: [true, true, true], 6: [true, false, false], 7: [true, true, false], 8: [true, false, false] }, skins: ['basic', 'leaf'], skin: 'leaf', shells: ['bounce', 'mega'], daily: null }));
+w.SS_DEBUG = true;
 w.eval(fs.readFileSync(path.join(root, 'art-play.js'), 'utf8'));
 const frames = [];
-function save(name, id) {
-  const src = w.document.getElementById(id || 'cv')._nc;
+function save(name, id, el) {
+  const src = el || w.document.getElementById(id || 'cv')._nc;
   const c = createCanvas(380, Math.round(380 * src.height / src.width));
   c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
   fs.writeFileSync(path.join(out, name), c.toBuffer('image/png'));
   frames.push(c);
 }
-save('0-home.png', 'heroCv');
-w.document.getElementById('startBtn').click();
-tick(10);
+const $ = (id) => w.document.getElementById(id);
 const m = () => w.SS_TEST.match();
-m().setAim(52, 74); tick(5); save('1-aim-hint.png');
-const p = m().aiPlan(0, 6); m().setAim(p.angle, p.power); m().units[0].weapon = 'split';
-w.document.getElementById('fireBtn').click(); tick(40); save('2-split-flying.png');
-let k = 0; while (!m().events.length && m().phase === 'flying' && k++ < 600) tick(1);
-k = 0; while (m().phase === 'flying' && k++ < 600) tick(1);
-tick(4); save('3-explosion.png');
-// let the rival play and the player answer a few times
-for (let r = 0; r < 4 && m().phase !== 'over'; r++) {
-  k = 0; while (!(m().phase === 'aim' && m().turn === 0) && m().phase !== 'over' && k++ < 2000) tick(1);
-  if (m().phase === 'over') break;
-  const q = m().aiPlan(0, 5); m().setAim(q.angle, q.power); m().units[0].weapon = r === 1 ? 'digger' : 'spore';
-  w.document.getElementById('fireBtn').click();
-  if (r === 1) { k = 0; while (!m().shots.some(s => s.dig > 0) && m().phase === 'flying' && k++ < 900) tick(1); tick(8); save('4-digger.png'); }
+save('0-home.png', 'heroCv');
+// map portraits: stitch the node canvases of the map into one picture
+w.SS_TEST.openMap();
+const nodes = [...w.document.querySelectorAll('.node canvas')];
+const mp = createCanvas(4 * 170, 3 * 76); const mg = mp.getContext('2d'); mg.fillStyle = '#111'; mg.fillRect(0, 0, mp.width, mp.height);
+nodes.forEach((c, i) => mg.drawImage(c._nc, (i % 4) * 170 + 5, Math.floor(i / 4) * 76 + 5, 160, 66));
+fs.writeFileSync(path.join(out, '1-map-portraits.png'), mp.toBuffer('image/png'));
+w.SS_TEST.openCollect();
+const sk = [...w.document.querySelectorAll('.skin canvas')];
+const cp = createCanvas(6 * 155, 95); const cg = cp.getContext('2d'); cg.fillStyle = '#111'; cg.fillRect(0, 0, cp.width, cp.height);
+sk.forEach((c, i) => cg.drawImage(c._nc, i * 155 + 2, 2, 150, 90));
+fs.writeFileSync(path.join(out, '2-looks.png'), cp.toBuffer('image/png'));
+function fireAndWatch(weapon, lv, shotName, boomName) {
+  let k = 0; while (!(m().phase === 'aim' && m().turn === 0) && m().phase !== 'over' && k++ < 3000) tick(1);
+  if (m().phase === 'over') return;
+  const q = m().aiPlan(0, lv); m().setAim(q.angle, q.power); m().units[0].weapon = weapon;
+  if (shotName) { tick(2); save(shotName); }
+  $('fireBtn').click();
+  k = 0; while (!m().events.some(e => e.type === 'boom') && m().phase === 'flying' && k++ < 900) tick(1);
+  tick(5); if (boomName) save(boomName);
 }
-k = 0; while (m().phase === 'flying' && k++ < 900) tick(1); tick(3);
-save('5-craters.png');
-const sheet = createCanvas(390 * 3 + 10, (frames[1].height + 10) * 2 + 10);
+// one duel per land
+[[1, 'meadow'], [5, 'crystal'], [9, 'marsh']].forEach(([id, b], n) => {
+  w.SS_TEST.startStage(id); tick(12);
+  save((3 + n * 3) + '-' + b + '-aim.png');
+  fireAndWatch(n === 0 ? 'split' : n === 1 ? 'bounce' : 'mega', 5, null, (4 + n * 3) + '-' + b + '-boom.png');
+  for (let r = 0; r < 3; r++) fireAndWatch(r === 1 ? 'digger' : 'spore', 6);
+  let k = 0; while (m().phase === 'flying' && k++ < 900) tick(1); tick(30);
+  save((5 + n * 3) + '-' + b + '-later.png');
+});
+const sheet = createCanvas(390 * 3 + 10, (frames[1].height + 10) * 3 + 10);
 const g = sheet.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, sheet.width, sheet.height);
-frames.slice(0, 6).forEach((f, i) => g.drawImage(f, 10 + (i % 3) * 390, 10 + Math.floor(i / 3) * (f.height + 10)));
+frames.slice(1, 10).forEach((f, i) => g.drawImage(f, 10 + (i % 3) * 390, 10 + Math.floor(i / 3) * (f.height + 10)));
 fs.writeFileSync(path.join(out, 'sheet.png'), sheet.toBuffer('image/png'));
 console.log('saved', frames.length, 'frames at 380 px wide; phase', m().phase, 'hp', m().units.map(u => u.hp).join('/'));
