@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
 function page(url, store, cfg) {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
+  const html = fs.readFileSync(path.join(root, 'colony', 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
   const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   if (store) for (const k in store) w.localStorage.setItem(k, store[k]);
@@ -14,10 +14,10 @@ function page(url, store, cfg) {
   w.scrollTo = () => {};
   w.requestAnimationFrame = (f) => setTimeout(() => f(Date.now()), 0);
   w.cancelAnimationFrame = (id) => clearTimeout(id);
-  w.eval(fs.readFileSync(path.join(root, 'config.js'), 'utf8'));
+  w.eval(fs.readFileSync(path.join(root, 'colony', 'config.js'), 'utf8'));
   Object.assign(w.MC_CONFIG, cfg || {});
-  w.eval(fs.readFileSync(path.join(root, 'sim.js'), 'utf8'));
-  w.eval(fs.readFileSync(path.join(root, 'game.js'), 'utf8'));
+  w.eval(fs.readFileSync(path.join(root, 'colony', 'sim.js'), 'utf8'));
+  w.eval(fs.readFileSync(path.join(root, 'colony', 'game.js'), 'utf8'));
   return w;
 }
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };

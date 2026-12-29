@@ -1,5 +1,5 @@
 // node test/balance.js  — checks that no species or stat spread wins almost always.
-const S = require('../sim.js');
+const S = require('../colony/sim.js');
 const r = S.rng(12345);
 const N = +process.argv[2] || 600;
 const sp = {}, spread = {};
