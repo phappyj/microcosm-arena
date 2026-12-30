@@ -7,7 +7,7 @@ window.MC_CONFIG = {
   HOUSE_ADS: [
     { id: 'aicostdesk', url: 'https://aicostdesk.com/?utm_source=spore_siege&utm_medium=sky_blimp', brand: 'aicostdesk.com',
       ko: 'AI 요금, 얼마 나올까? 계산기', en: 'What is AI costing you?', color: '#ffd25e' },
-    { id: 'cheatkey', url: 'https://cheatkey.kr/?utm_source=spore_siege&utm_medium=sky_blimp', brand: 'cheatkey.kr',
-      ko: '직장인 치트키 · AI 꿀팁', en: 'Work smarter with AI', color: '#8ff0d0' }
+    { id: 'yecheukpan', url: 'https://yecheukpan.kr/?utm_source=spore_siege&utm_medium=sky_blimp', brand: 'yecheukpan.kr',
+      ko: '예측판 · 시장이 매긴 확률', en: 'Market odds on coins and AI', color: '#8ff0d0' }
   ]
 };
