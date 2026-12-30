@@ -4,6 +4,7 @@ Build the zips again after any game change: `node tools/build-stores.js` (covers
 
 ## Files
 - `spore-siege-itch.zip` — itch.io HTML5 upload. Our GA4 and the sky blimp (our own sites) stay on.
+- `crazygames/index.html` — the same CrazyGames build as one file, for the portal's drag-and-drop upload (no zip).
 - `spore-siege-crazygames.zip` — CrazyGames upload. CrazyGames SDK v3 is loaded, our GA4 and the sky blimp are off (CrazyGames does not allow cross-promotion), the share button is hidden, and a midgame ad is asked for between rounds once the game reaches Full Launch.
 - `covers/landscape-1920x1080.png`, `covers/portrait-800x1200.png`, `covers/square-800x800.png` — CrazyGames covers (title only, no borders, no logos).
 - `covers/itch-630x500.png` — itch.io cover.
@@ -28,6 +29,8 @@ Build the zips again after any game change: `node tools/build-stores.js` (covers
   - Korean and English
 
 ## CrazyGames (developer.crazygames.com)
+- New submissions are paused until 2027-01-10. A draft is saved (Basic Launch).
+- Language: the game shows Korean when the player's browser language is Korean and English otherwise. That follows CrazyGames' rule (player's locale, English fallback), so no change is needed.
 - Upload type: HTML5. Upload `spore-siege-crazygames.zip`. It starts in Basic Launch: no ads and no revenue share until CrazyGames picks it for Full Launch; the SDK is already in the build for that.
 - Title: Spore Siege
 - Covers: the three files in `covers/`.

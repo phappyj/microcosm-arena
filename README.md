@@ -15,7 +15,8 @@ A turn-based artillery game for phone browsers. Living spore cannons with faces 
 - **Sky blimp:** a blimp in the sky shows one of our own sites (`HOUSE_ADS` in `config.js`); a tap opens it. Not shown in the CrazyGames build.
 - **Ad breaks:** `adBreak()` runs between rounds (next stage, retry, next rival). On CrazyGames it asks the CrazyGames SDK for a midgame ad; elsewhere it does nothing unless `window.MC_AD_BREAK` is set. No third-party ad code on our own site.
 - GA4 (`config.js`): `play_start`, `weapon_use`, `match_end`, `level_reached`, `share_click`, `stage_start`, `stage_clear`, `quest_complete`, `daily_all_done`, `unlock`, `skin_buy`, `sky_ad_view`, `sky_ad_click`, `round_break`. No payment.
-- **Store builds:** `node tools/build-stores.js` writes `dist/spore-siege-itch.zip` and `dist/spore-siege-crazygames.zip`; `tools/make-covers.js` draws the covers. Upload notes: `dist/STORE.md`.
+- **Where it's live:** https://phappyj.github.io/microcosm-arena/ and itch.io https://sporesiege.itch.io/spore-siege (CrazyGames draft saved; their new submissions reopen on 2027-01-10).
+- **Store builds:** `node tools/build-stores.js` writes `dist/spore-siege-itch.zip`, `dist/spore-siege-crazygames.zip` and the one-file `dist/crazygames/index.html`; `tools/make-covers.js` draws the covers. Upload notes: `dist/STORE.md`.
 
 All creatures, names, art and maps are original; only the genre's rules are shared with other artillery games. No server, no cost: static files on GitHub Pages.
 
