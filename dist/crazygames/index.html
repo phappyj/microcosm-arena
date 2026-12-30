@@ -227,6 +227,9 @@ window.MC_CONFIG = {
   GA4_ID: '',
   // web | itch | crazygames. tools/build-stores.js writes the store builds with their own value.
   PLATFORM: 'crazygames',
+  // Our own play counter (counts only, nothing personal). Empty = off. KEY is the Supabase anon (public) key, never the service key.
+  // supabase/counters.sql makes the table insert-only for this key. Off in the CrazyGames build.
+  COUNTER: { URL: '', KEY: '' },
   // Our own sites on the blimp in the sky. Not shown on CrazyGames, which doesn't allow cross-promotion.
   HOUSE_ADS: []
 };
@@ -982,7 +985,38 @@ window.MC_CONFIG = {
   function buzz(p) { if (vib && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 
   // ---------- GA4 (only if an ID is set) ----------
-  function track(name, params) { if (window.gtag && C.GA4_ID) window.gtag('event', name, params || {}); }
+  function track(name, params) { if (window.gtag && C.GA4_ID) window.gtag('event', name, params || {}); count(name, params); }
+
+  // ---------- our own counter: play_start, stage_clear, sky_ad_view, sky_ad_click ----------
+  // Sends one row per event to Supabase: event, stage, ad, source, platform. No id, no time from the device, nothing personal.
+  var CNT = C.COUNTER || {}, COUNTED = { play_start: 1, stage_clear: 1, sky_ad_view: 1, sky_ad_click: 1 };
+  function visitSource() {
+    var p = (C.PLATFORM || 'web');
+    if (p === 'itch') return 'itch.io';
+    var u = '', r = '';
+    try { u = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase(); } catch (e) {}
+    try { r = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) {}
+    var s = u || r;
+    if (!s) return 'direct';
+    if (/youtube|youtu\.be/.test(s)) return 'youtube';
+    if (/itch/.test(s)) return 'itch.io';
+    if (r && r === location.hostname && !u) return 'direct';
+    return 'other';
+  }
+  var SOURCE = visitSource();
+  function count(name, params) {
+    if (!COUNTED[name] || !CNT.URL || !CNT.KEY || (C.PLATFORM || 'web') === 'crazygames' || !window.fetch) return;
+    var p = params || {}, row = { event: name, source: SOURCE, platform: C.PLATFORM || 'web' };
+    if ((name === 'stage_clear' || name === 'play_start') && p.stage >= 1 && p.stage <= 12) row.stage = p.stage | 0;
+    if (/^sky_ad_/.test(name) && /^[a-z0-9_]{1,20}$/.test(p.ad || '')) row.ad = p.ad;
+    try {
+      window.fetch(CNT.URL.replace(/\/$/, '') + '/rest/v1/spore_events', {
+        method: 'POST', keepalive: true, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json', apikey: CNT.KEY, Authorization: 'Bearer ' + CNT.KEY, Prefer: 'return=minimal' },
+        body: JSON.stringify(row)
+      }).catch(function () {});
+    } catch (e) {}
+  }
   if (C.GA4_ID) {
     var gs = document.createElement('script');
     gs.async = true; gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(C.GA4_ID);
