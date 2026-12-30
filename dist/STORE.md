@@ -8,6 +8,9 @@ Build the zips again after any game change: `node tools/build-stores.js` (covers
 - `covers/landscape-1920x1080.png`, `covers/portrait-800x1200.png`, `covers/square-800x800.png` — CrazyGames covers (title only, no borders, no logos).
 - `covers/itch-630x500.png` — itch.io cover.
 
+## Shorts clips
+- `shorts/spore-siege-gameplay-ko.mp4`, `shorts/spore-siege-gameplay-en.mp4` — 1080x1920, 30 fps, about 13 s: a real duel recorded with the game's own code (split shot, direct hit, KO). Made by `tools/make-clip.js <stage> <ko|en> <out.mp4>`.
+
 ## itch.io
 - Kind of project: HTML. Upload `spore-siege-itch.zip` and tick "This file will be played in the browser".
 - Embed options: Mobile friendly on, orientation Portrait, viewport 460 × 1000, Fullscreen button on, Click to launch in fullscreen off.

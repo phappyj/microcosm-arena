@@ -102,7 +102,7 @@ async function playOut(w, lv) {
   w.SS_TEST.startFree();
   await wait(80);
   const b = w.SS_TEST.blimp();
-  ok(b && /aicostdesk|cheatkey/.test(b.ad.url) && w.gtagEvents.includes('sky_ad_view'), 'sky blimp shows our site: ' + (b && b.ad.brand));
+  ok(b && /aicostdesk|yecheukpan/.test(b.ad.url) && w.gtagEvents.includes('sky_ad_view'), 'sky blimp shows our site: ' + (b && b.ad.brand));
   b.rect = { x0: 100, y0: 40, x1: 300, y1: 100 };
   $('cv').getBoundingClientRect = () => ({ left: 0, top: 0, width: 600, height: 500 });
   const ev2 = (type, x, y) => { const e = new w.Event(type, { bubbles: true }); e.clientX = x; e.clientY = y; e.pointerId = 1; $('arena').dispatchEvent(e); };
