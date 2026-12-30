@@ -2,6 +2,7 @@
 // Writes upload-ready zips for game sites into dist/:
 //   dist/spore-siege-itch.zip        itch.io HTML5 upload (index.html at the top of the zip)
 //   dist/spore-siege-crazygames.zip  CrazyGames upload: CrazyGames SDK v3 added, our GA4 and our sky blimp ads off
+//   dist/crazygames/index.html       the same CrazyGames build as one file (scripts inlined), for portals that take files, not zips
 // The source files stay as they are; only the copies in the zips change.
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..'), dist = path.join(root, 'dist');
@@ -23,8 +24,22 @@ function setConfig(src, platform, ga4, keepAds) {
   return out;
 }
 build('itch', (f, s) => f === 'config.js' ? setConfig(s, 'itch', true, true) : s);
-build('crazygames', (f, s) => {
+const cgEdit = (f, s) => {
   if (f === 'config.js') return setConfig(s, 'crazygames', false, false);
   if (f === 'index.html') return s.replace('<script src="config.js"></script>', '<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>\n<script src="config.js"></script>');
   return s;
-});
+};
+build('crazygames', cgEdit);
+// one-file CrazyGames build: the four scripts go inside index.html, the CrazyGames SDK stays a link
+(function () {
+  let html = cgEdit('index.html', fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
+  ['config.js', 'artillery.js', 'quests.js', 'art-play.js'].forEach(f => {
+    const code = cgEdit(f, fs.readFileSync(path.join(root, f), 'utf8')).replace(/<\/script/gi, '<\\/script');
+    const tag = '<script src="' + f + '"></script>';
+    if (html.indexOf(tag) < 0) throw new Error('missing ' + tag);
+    html = html.replace(tag, () => '<script>\n' + code + '\n</script>');
+  });
+  fs.mkdirSync(path.join(dist, 'crazygames'), { recursive: true });
+  fs.writeFileSync(path.join(dist, 'crazygames', 'index.html'), html);
+  console.log('wrote dist/crazygames/index.html', Buffer.byteLength(html), 'bytes');
+})();
