@@ -3,6 +3,9 @@ window.MC_CONFIG = {
   GA4_ID: 'G-B5BGR5PRFN',
   // web | itch | crazygames. tools/build-stores.js writes the store builds with their own value.
   PLATFORM: 'web',
+  // Our own play counter (counts only, nothing personal). Empty = off. KEY is the Supabase anon (public) key, never the service key.
+  // supabase/counters.sql makes the table insert-only for this key. Off in the CrazyGames build.
+  COUNTER: { URL: '', KEY: '' },
   // Our own sites on the blimp in the sky. Not shown on CrazyGames, which doesn't allow cross-promotion.
   HOUSE_ADS: [
     { id: 'aicostdesk', url: 'https://aicostdesk.com/?utm_source=spore_siege&utm_medium=sky_blimp', brand: 'aicostdesk.com',

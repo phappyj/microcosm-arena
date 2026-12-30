@@ -20,6 +20,7 @@ function setConfig(src, platform, ga4, keepAds) {
   let out = src.replace(/PLATFORM: '[a-z]+'/, "PLATFORM: '" + platform + "'");
   if (!ga4) out = out.replace(/GA4_ID: '[^']*'/, "GA4_ID: ''");
   if (!keepAds) out = out.replace(/HOUSE_ADS: \[[\s\S]*?\n  \]/, 'HOUSE_ADS: []');
+  if (!ga4) out = out.replace(/COUNTER: \{[^}]*\}/, "COUNTER: { URL: '', KEY: '' }");
   if (out === src && platform !== 'web') throw new Error('config.js did not change');
   return out;
 }

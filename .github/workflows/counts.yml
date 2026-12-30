@@ -1,0 +1,17 @@
+name: Play counts
+# Prints today's and total counts from our own counter. Run it from the Actions tab (Run workflow) or wait for the nightly run.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 14 * * *'   # 23:00 Korea time
+permissions:
+  contents: read
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/counts.js
