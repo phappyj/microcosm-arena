@@ -115,6 +115,81 @@
     window.gtag('js', new Date()); window.gtag('config', C.GA4_ID);
   }
 
+  // ---------- platform: CrazyGames SDK and a between-rounds ad hook ----------
+  var PLATFORM = C.PLATFORM || 'web', CG = null, cgPlaying = false;
+  if (PLATFORM === 'crazygames' && window.CrazyGames && window.CrazyGames.SDK) {
+    try {
+      var sdk = window.CrazyGames.SDK, ip = sdk.init();
+      var ready = function () { if (sdk.environment === 'crazygames' || sdk.environment === 'local') { CG = sdk; if (cgPlaying) gameplay(true); } };
+      if (ip && ip.then) ip.then(ready, function () { CG = null; }); else ready();
+    } catch (e) { CG = null; }
+  }
+  function gameplay(on) { cgPlaying = on; if (CG && CG.game) { try { if (on) CG.game.gameplayStart(); else CG.game.gameplayStop(); } catch (e) {} } }
+  // Runs next() after an ad break between rounds, where a platform offers one; otherwise at once.
+  // window.MC_AD_BREAK lets another ad service (for example Google's H5 games ads, once approved) plug in later.
+  function adBreak(next) {
+    var done = false, go = function () { if (!done) { done = true; next(); } };
+    if (CG && CG.ad && (CG.environment === 'crazygames' || CG.environment === 'local')) {
+      try { CG.ad.requestAd('midgame', { adStarted: function () {}, adFinished: go, adError: go }); } catch (e) { go(); }
+      setTimeout(go, 90000);
+      return;
+    }
+    if (typeof window.MC_AD_BREAK === 'function') { try { window.MC_AD_BREAK(go); } catch (e) { go(); } setTimeout(go, 90000); return; }
+    go();
+  }
+  function withBreak(fn) { return function () { track('round_break', { platform: PLATFORM }); adBreak(fn); }; }
+
+  // ---------- the blimp in the sky: our own sites ----------
+  var ADS = PLATFORM === 'crazygames' ? [] : (C.HOUSE_ADS || []);
+  var blimp = null;
+  function newBlimp() {
+    if (!ADS.length) return null;
+    var i = store.get('ad_i', 0) % ADS.length; store.set('ad_i', i + 1);
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    track('sky_ad_view', { ad: ADS[i].id });
+    return { ad: ADS[i], x: 150 + Math.random() * 300, y: 74, dir: dir, rect: null };
+  }
+  function drawBlimp(g, b, time, still) {
+    if (!b) return;
+    if (!still) { b.x += b.dir * 0.4; if (b.x > W + 260) b.x = -260; if (b.x < -260) b.x = W + 260; }
+    var x = b.x, y = b.y + Math.sin(time * 0.9) * 3, d = b.dir, ad = b.ad, S = 1.35;
+    g.save(); g.translate(x, y); g.scale(S, S); g.translate(-x, -y);
+    var text = ad[lang] || ad.en;
+    g.font = '800 17px system-ui,sans-serif';
+    var mt = g.measureText(text), tw = Math.max((mt && mt.width) || text.length * 9, 110) + 26, bh = 42;
+    // the banner trails behind the blimp
+    var bx = d > 0 ? x - 34 - tw : x + 34, by = y - bh / 2;
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x - d * 30, y - 4); g.lineTo(d > 0 ? bx + tw : bx, by + 4); g.moveTo(x - d * 30, y + 4); g.lineTo(d > 0 ? bx + tw : bx, by + bh - 4); g.stroke();
+    var wav = Math.sin(time * 3) * 1.5;
+    g.fillStyle = 'rgba(8,18,20,.82)'; roundRect(g, bx, by + wav, tw, bh, 8); g.fill();
+    g.strokeStyle = ad.color; g.lineWidth = 2; roundRect(g, bx, by + wav, tw, bh, 8); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#ffffff'; g.font = '800 17px system-ui,sans-serif'; g.fillText(text, bx + tw / 2, by + wav + 15);
+    g.fillStyle = ad.color; g.font = '700 12px system-ui,sans-serif'; g.fillText(ad.brand + '  ›', bx + tw / 2, by + wav + 31);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '700 9px system-ui,sans-serif'; g.textAlign = 'left'; g.fillText('AD', bx + 5, by + wav + 8);
+    // the blimp: a soft spore balloon with fins and a little cabin
+    g.save(); g.translate(x, y); g.scale(d, 1);
+    g.fillStyle = '#5a4a8a'; g.beginPath(); g.moveTo(-24, 0); g.lineTo(-36, -12); g.lineTo(-30, 0); g.lineTo(-36, 12); g.closePath(); g.fill();
+    var gr = g.createLinearGradient(0, -16, 0, 16); gr.addColorStop(0, '#d9ccff'); gr.addColorStop(1, '#7a66c8');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, 30, 15, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(40,20,80,.45)'; g.lineWidth = 1; g.beginPath(); g.ellipse(0, 0, 30, 15, 0, 0, Math.PI * 2); g.moveTo(-30, 0); g.lineTo(30, 0); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(6, -7, 12, 3.5, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3a2a5a'; roundRect(g, -8, 13, 16, 7, 3); g.fill();
+    g.fillStyle = '#ffd25e'; g.fillRect(-5, 15, 3, 3); g.fillRect(1, 15, 3, 3);
+    var sp = time * 18; g.strokeStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(-38, Math.sin(sp) * 6); g.lineTo(-38, -Math.sin(sp) * 6); g.stroke();
+    g.restore();
+    g.restore();
+    var left = Math.min(bx, x - 40), right = Math.max(bx + tw, x + 40), sx = function (v) { return x + (v - x) * S; }, sy = function (v) { return y + (v - y) * S; };
+    b.rect = { x0: sx(left - 6), y0: sy(by - 8), x1: sx(right + 6), y1: sy(by + bh + 12) };
+  }
+  function blimpHit(p) { var r = blimp && blimp.rect; return !!(r && p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1); }
+  function openAd() {
+    var ad = blimp.ad;
+    track('sky_ad_click', { ad: ad.id, mode: mode.type, stage: mode.id || 0 });
+    try { window.open(ad.url, '_blank', 'noopener'); } catch (e) {}
+  }
+
   // ---------- looks ----------
   var SHELL_COL = { spore: '#e9fffa', split: '#ffe37a', digger: '#d8b27a', bounce: '#8fd8ff', mega: '#ff9fe0' };
   var FOE_LOOK = {
@@ -487,6 +562,7 @@
     if (shake > 0.3) { sx = (Math.random() - 0.5) * shake; sy = (Math.random() - 0.5) * shake; shake *= 0.88; } else shake = 0;
     g.translate(sx, sy);
     drawSky(g, m, time, opts.backdrop);
+    if (opts.blimp) drawBlimp(g, opts.blimp, time, opts.still);
     g.drawImage(view.c, 0, 0, W, H);
     drawAcid(g, m, time);
     var i, q;
@@ -576,6 +652,8 @@
     looks = { me: skinById(prog.skin), foe: foeLook }; foeName = name; isBoss = boss;
     shownHp = [match.units[0].hp, match.units[1].hp];
     resetFx(); firstShot = true; aiAnim = null; aiWalk = 0; clearTimeout(aiTimer);
+    blimp = newBlimp();
+    gameplay(true);
     $('resultOver').classList.add('hide'); $('stageOver').classList.add('hide');
     show('play');
     buildWeapons(); renderGoals();
@@ -668,7 +746,7 @@
     while (acc >= A.DT) { match.step(); acc -= A.DT; }
     if (walking && match.phase === 'aim' && match.turn === 0) { for (var w = 0; w < 2; w++) match.walk(walking); }
     onEvents();
-    render(match, view, time, ctx, { hint: firstShot && match.turn === 0, backdrop: backdrop, looks: looks, foeName: shortName(foeName), boss: isBoss });
+    render(match, view, time, ctx, { hint: firstShot && match.turn === 0, backdrop: backdrop, looks: looks, foeName: shortName(foeName), boss: isBoss, blimp: blimp });
     updateUI(dt);
     raf = requestAnimationFrame(loop);
   }
@@ -710,7 +788,9 @@
   // ---------- input ----------
   var drag = null;
   function toWorld(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+  var tap = null;
   $('arena').addEventListener('pointerdown', function (e) {
+    tap = toWorld(e);
     if (!match || match.phase !== 'aim' || match.turn !== 0) return;
     drag = toWorld(e);
     try { $('arena').setPointerCapture(e.pointerId); } catch (er) {}
@@ -723,7 +803,12 @@
     var ang = Math.atan2(-dy, dx) * 180 / Math.PI;
     match.setAim(ang < 0 ? (dx > 0 ? 0 : 180) : ang, Math.min(100, len / 2.2));
   });
-  ['pointerup', 'pointercancel'].forEach(function (n) { $('arena').addEventListener(n, function () { drag = null; }); });
+  $('arena').addEventListener('pointerup', function (e) {
+    var p = toWorld(e);
+    if (tap && Math.hypot(p.x - tap.x, p.y - tap.y) < 10 && blimpHit(p)) openAd();   // a tap on the blimp, not an aim drag
+    tap = null; drag = null;
+  });
+  $('arena').addEventListener('pointercancel', function () { tap = null; drag = null; });
 
   function nudge(da, dp) { var u = match.current(); match.setAim(u.angle + da, u.power + dp); }
   function holdBtn(id, fn) {
@@ -777,6 +862,7 @@
   function showResult() {
     var won = match.winner === 0, me = match.units[0];
     var res = { won: won, shots: me.shots, moved: me.moved, hp: me.hp, direct: match.stats.direct, finish: match.stats.finish, used: match.stats.used };
+    gameplay(false);
     var out = Q.recordResult(prog, mode.type === 'stage' ? mode.id : null, res, today());
     saveProg();
     $('resultOver').classList.remove('hide');
@@ -795,11 +881,11 @@
       if (won) { track('stage_clear', { stage: mode.id, stars: n }); shareText = t('shareStage')(mode.id, n); }
       if (out.unlocked) { extra.appendChild(li(t('unlocked')(t('weapons')[out.unlocked]))); track('unlock', { item: out.unlocked }); }
       var next = mode.id + 1;
-      if (won && next <= 12) { $('nextBtn').textContent = t('nextStage')(next); $('nextBtn').onclick = function () { openStage(next); }; }
+      if (won && next <= 12) { $('nextBtn').textContent = t('nextStage')(next); $('nextBtn').onclick = withBreak(function () { openStage(next); }); }
       else if (won) { $('nextBtn').textContent = t('toMap'); $('nextBtn').onclick = openMap; }
-      else { $('nextBtn').textContent = t('retry'); $('nextBtn').onclick = function () { startStage(mode.id); }; }
+      else { $('nextBtn').textContent = t('retry'); $('nextBtn').onclick = withBreak(function () { startStage(mode.id); }); }
       $('againBtn').textContent = won ? t('retry') : t('toMap');
-      $('againBtn').onclick = won ? function () { startStage(mode.id); } : openMap;
+      $('againBtn').onclick = won ? withBreak(function () { startStage(mode.id); }) : openMap;
     } else {
       starsEl.classList.add('hide');
       if (won) {
@@ -810,13 +896,13 @@
         shareText = t('shareFree')(beat, me.shots);
         $('nextBtn').textContent = t('nextFree')(level);
       } else $('nextBtn').textContent = t('retryFree')(level);
-      $('nextBtn').onclick = startFree;
+      $('nextBtn').onclick = withBreak(startFree);
       $('againBtn').textContent = t('toMap'); $('againBtn').onclick = openMap;
     }
     $('resReward').textContent = t('reward')(out.coins);
     out.quests.forEach(function (id) { var q = Q.questById(id); extra.appendChild(li(t('questDone')(q[lang]))); track('quest_complete', { quest: id }); });
     if (out.bonus) { extra.appendChild(li(t('bonusDone'))); track('daily_all_done', { date: today() }); }
-    $('shareBtn').classList.toggle('hide', !won);
+    $('shareBtn').classList.toggle('hide', !won || PLATFORM === 'crazygames');
     $('shareBtn').setAttribute('data-s', shareText);
   }
   $('homeBtn').onclick = goHome;
@@ -837,7 +923,7 @@
   // ---------- screens ----------
   function show(id) {
     ['home', 'map', 'collect', 'play'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); });
-    if (id !== 'play') { running = false; cancelAnimationFrame(raf); clearTimeout(aiTimer); $('resultOver').classList.add('hide'); }
+    if (id !== 'play') { if (running) gameplay(false); running = false; cancelAnimationFrame(raf); clearTimeout(aiTimer); $('resultOver').classList.add('hide'); }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function goHome() { show('home'); renderHome(); }
@@ -996,6 +1082,6 @@
     parts = save.parts; popups = save.popups; flashes = save.flashes; rings = save.rings; sparks = save.sparks; smoke = save.smoke; banner = save.banner; shake = save.shake; motes = save.motes;
   }
 
-  window.SS_TEST = { match: function () { return match; }, prog: function () { return prog; }, mode: function () { return mode; }, startStage: startStage, startFree: startFree, openMap: openMap, openCollect: openCollect, openStage: openStage };
+  window.SS_TEST = { art: { drawCreature: drawCreature, TerrainView: TerrainView, makeBackdrop: makeBackdrop, FOE_LOOK: FOE_LOOK, skinById: skinById, drawBlimp: drawBlimp }, blimp: function () { return blimp; }, adBreak: adBreak, match: function () { return match; }, prog: function () { return prog; }, mode: function () { return mode; }, startStage: startStage, startFree: startFree, openMap: openMap, openCollect: openCollect, openStage: openStage };
   renderTexts();
 })();
