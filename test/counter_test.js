@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
-const base = fs.readFileSync(path.join(root, 'config.js'), 'utf8');
+const base = fs.readFileSync(path.join(root, 'config.js'), 'utf8').replace(/COUNTER: \{[^}]*\}/, "COUNTER: { URL: '', KEY: '' }");
 const on = base.replace(/COUNTER: \{[^}]*\}/, "COUNTER: { URL: 'https://example.supabase.co', KEY: 'anon-test-key' }");
 function page(cfg, opts) {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
@@ -35,7 +35,7 @@ async function playOut(w) {
   while (w.document.getElementById('resultOver').classList.contains('hide') && Date.now() - t0 < 40000) await wait(10);
 }
 (async () => {
-  // off by default: the live config has no URL/KEY yet
+  // off when URL/KEY are empty
   let { w, sent } = page(base);
   w.SS_TEST.startStage(1); await playOut(w);
   ok(sent.length === 0, 'counter off when URL/KEY are empty: no requests');

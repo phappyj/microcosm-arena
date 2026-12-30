@@ -5,7 +5,7 @@ window.MC_CONFIG = {
   PLATFORM: 'web',
   // Our own play counter (counts only, nothing personal). Empty = off. KEY is the Supabase anon (public) key, never the service key.
   // supabase/counters.sql makes the table insert-only for this key. Off in the CrazyGames build.
-  COUNTER: { URL: '', KEY: '' },
+  COUNTER: { URL: 'https://fofgulfyrbekirujfjkz.supabase.co', KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvZmd1bGZ5cmJla2lydWpmamt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxMDAyMjIsImV4cCI6MjExMDY3NjIyMn0.5EwhSmxv465OJxVt2PDgflZMCAstRuTEvB2gctaxqRM' },
   // Our own sites on the blimp in the sky. Not shown on CrazyGames, which doesn't allow cross-promotion.
   HOUSE_ADS: [
     { id: 'aicostdesk', url: 'https://aicostdesk.com/?utm_source=spore_siege&utm_medium=sky_blimp', brand: 'aicostdesk.com',
