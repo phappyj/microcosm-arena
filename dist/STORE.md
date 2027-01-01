@@ -9,6 +9,11 @@ Build the zips again after any game change: `node tools/build-stores.js` (covers
 - `covers/landscape-1920x1080.png`, `covers/portrait-800x1200.png`, `covers/square-800x800.png` — CrazyGames covers (title only, no borders, no logos).
 - `covers/itch-630x500.png` — itch.io cover.
 
+## CrazyGames preview videos
+- `previews/spore-siege-preview-landscape.mp4` (1920x1080, 16:9) and `previews/spore-siege-preview-portrait.mp4` (1080x1620, 2:3): 16 s, 30 fps, no sound, English. Each starts on its cover for half a second, then shows a real stage 1 duel to the knockout. No title text, no address, no sky blimp.
+- Made by `tools/make-clip.js 1 en <out.mp4> 20 cg-landscape` and `... cg-portrait` (needs jsdom, @napi-rs/canvas and ffmpeg).
+- CrazyGames rules these follow (docs.crazygames.com/requirements/game-covers, read 2027-01-01): 15 to 20 s, 50 MB at most, 16:9 and 2:3 at 1080p, no sound, the static cover as the first frame, no black bars, no "Play now" or other promotional text.
+
 ## Shorts clips
 - `shorts/spore-siege-gameplay-ko.mp4`, `shorts/spore-siege-gameplay-en.mp4` — 1080x1920, 30 fps, about 13 s: a real duel recorded with the game's own code (split shot, direct hit, KO). Made by `tools/make-clip.js <stage> <ko|en> <out.mp4>`.
 
@@ -30,10 +35,12 @@ Build the zips again after any game change: `node tools/build-stores.js` (covers
 
 ## CrazyGames (developer.crazygames.com)
 - New submissions are paused until 2027-01-10. A draft is saved (Basic Launch).
-- Language: the game shows Korean when the player's browser language is Korean and English otherwise. That follows CrazyGames' rule (player's locale, English fallback), so no change is needed.
+- Language: the CrazyGames build reads `SDK.user.systemInfo.locale`: Korean for `ko-*`, English for anything else or when the SDK gives none (CrazyGames' rule). A language the player picked with the EN/한국어 button wins. Other builds still follow the browser language.
+- First visit: on CrazyGames a player who has not cleared any stage lands straight in the stage 1 duel, with no menu first (the Full Launch rule: gameplay at once, one click at most). Other builds open on the home screen as before.
 - Upload type: HTML5. Upload `spore-siege-crazygames.zip`. It starts in Basic Launch: no ads and no revenue share until CrazyGames picks it for Full Launch; the SDK is already in the build for that.
 - Title: Spore Siege
 - Covers: the three files in `covers/`.
+- Preview videos: the two files in `previews/`.
 - Description: same as itch.io, without the Korean note if the form asks for English only.
 - Controls: Touch or mouse: drag back on the field to aim, tap Fire. Keyboard: arrow keys to aim, Space to fire.
 - Orientation: works in portrait and landscape; best in portrait on phones.

@@ -12,7 +12,7 @@ const root = path.join(__dirname, '..');
 const stage = +(process.argv[2] || 5), lang = process.argv[3] || 'en', out = process.argv[4] || 'clip.mp4', SECS = +(process.argv[5] || 20), FPS = 30;
 const LAYOUT = process.argv[6] || 'short', CG = LAYOUT !== 'short';
 if (['short', 'cg-landscape', 'cg-portrait'].indexOf(LAYOUT) < 0) throw new Error('layout must be short, cg-landscape or cg-portrait');
-const MIN_SECS = CG ? 15 : 0, COVER_SECS = CG ? 0.5 : 0;
+const MIN_SECS = CG ? 16 : 0, COVER_SECS = CG ? 0.5 : 0;
 // Latin and symbols from DejaVu, Korean from WenQuanYi (both free fonts on Linux); phones use their own fonts.
 [['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 'system-ui'], ['/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 'sans-serif']].forEach(([f, n]) => { if (fs.existsSync(f)) GlobalFonts.registerFromPath(f, n); });
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
@@ -85,6 +85,14 @@ function hpBars(x0, x1, by, bw, size) {
     g.fillText(name + '  ' + u.hp, left ? x : x + bw, by - size * 0.8);
   });
 }
+const px = createCanvas(1, 1), pg = px.getContext('2d');
+function avgRow(src, y) {
+  // shrink a 3-pixel strip of the game picture in halving steps, then read the one pixel left
+  let c = createCanvas(src.width, 3); c.getContext('2d').drawImage(src, 0, y, src.width, 3, 0, 0, src.width, 3);
+  while (c.width > 1) { const n = createCanvas(Math.max(1, c.width >> 1), 1); n.getContext('2d').drawImage(c, 0, 0, c.width, c.height, 0, 0, n.width, 1); c = n; }
+  pg.clearRect(0, 0, 1, 1); pg.drawImage(c, 0, 0); const d = pg.getImageData(0, 0, 1, 1).data;
+  return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
+}
 function composeCG() {
   const src = w.document.getElementById('cv')._nc;
   const bg = g.createLinearGradient(0, 0, 0, VH); bg.addColorStop(0, '#07131a'); bg.addColorStop(1, '#0d2a30');
@@ -92,13 +100,20 @@ function composeCG() {
   if (LAYOUT === 'cg-landscape') {
     // the game fills the height; the strips at the sides carry the HP bars
     const gw = Math.round(VH * src.width / src.height), gx = Math.round((VW - gw) / 2);
+    // stretch the game's own edge columns out to the sides, so there are no bars
+    g.drawImage(src, 0, 0, 2, src.height, 0, 0, gx + 1, VH);
+    g.drawImage(src, src.width - 2, 0, 2, src.height, gx + gw - 1, 0, VW - gx - gw + 1, VH);
     g.drawImage(src, gx, 0, gw, VH);
     hpBars(gx + 30, gx + gw - 30 - 380, 70, 380, 34);
   } else {
     // 1080x1620: HP bars on top, the game under them, filling the width
-    const gh = Math.round(VW * src.height / src.width), gy = VH - gh - 250;
-    hpBars(60, VW - 60 - 440, gy - 70, 440, 40);
+    const gh = Math.round(VW * src.height / src.width), gy = Math.round((VH - gh) / 2) + 60;
+    // fill above and below with the game's own sky and ground colours (the average of its top and bottom rows),
+    // so there are no bars
+    g.fillStyle = avgRow(src, 0); g.fillRect(0, 0, VW, gy + 1);
+    g.fillStyle = avgRow(src, src.height - 3); g.fillRect(0, gy + gh - 1, VW, VH - gy - gh + 1);
     g.drawImage(src, 0, gy, VW, gh);
+    hpBars(60, VW - 60 - 440, gy - 70, 440, 40);
   }
 }
 function compose() {
