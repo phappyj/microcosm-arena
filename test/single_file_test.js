@@ -15,8 +15,11 @@ const w = dom.window, calls = [];
 w.HTMLCanvasElement.prototype.getContext = function () {
   return new Proxy({}, { get: (t, p) => p in t ? t[p] : p === 'createImageData' ? (W, H) => ({ data: new Uint8ClampedArray(W * H * 4) }) : p.startsWith('create') ? () => ({ addColorStop() {} }) : p === 'measureText' ? () => ({ width: 40 }) : () => {}, set: (t, p, v) => (t[p] = v, true) });
 };
-w.requestAnimationFrame = (f) => setTimeout(() => f(Date.now()), 0);
+// the game now starts its first duel at load, so its frame loop runs: stop it once the checks are done
+let closed = false;
+w.requestAnimationFrame = (f) => closed ? 0 : setTimeout(() => { if (!closed) f(Date.now()); }, 16);
 w.CrazyGames = { SDK: { environment: 'crazygames', init: () => { calls.push('init'); return Promise.resolve(); },
+  user: { systemInfo: { locale: 'ko-KR', countryCode: 'KR', device: { type: 'mobile' } } },
   game: { gameplayStart: () => calls.push('start'), gameplayStop: () => calls.push('stop'), loadingStart: () => calls.push('loadingStart'), loadingStop: () => calls.push('loadingStop') },
   ad: { requestAd: (t, cb) => { calls.push('ad:' + t); cb && cb.adFinished && cb.adFinished(); } } } };
 scripts.forEach(s => w.eval(s));
@@ -26,5 +29,9 @@ setTimeout(() => {
   ok(!(w.MC_CONFIG.HOUSE_ADS || []).length, 'no house ads');
   ok(!!w.SS_TEST, 'game loaded');
   ok(calls.includes('init'), 'SDK init called');
-  w.close();
+  ok(!w.document.getElementById('play').classList.contains('hide') && w.document.getElementById('home').classList.contains('hide'), 'a new player lands straight in the first duel');
+  ok(w.SS_TEST.mode().type === 'stage' && w.SS_TEST.mode().id === 1, 'that duel is stage 1');
+  ok(calls.includes('start'), 'gameplay start sent');
+  ok(w.document.documentElement.lang === 'ko', 'language follows the SDK locale (ko-KR)');
+  closed = true; w.close();
 }, 300);

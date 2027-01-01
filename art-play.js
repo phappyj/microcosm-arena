@@ -94,7 +94,11 @@
     get: function (k, d) { try { var v = localStorage.getItem('ss_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem('ss_' + k, JSON.stringify(v)); } catch (e) {} }
   };
-  var lang = store.get('lang', (navigator.language || 'ko').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en');
+  // The player's own pick wins. Otherwise: on CrazyGames the SDK's locale (English until it answers, and when it
+  // gives none), elsewhere the browser's language.
+  var langPicked = store.get('lang', null) !== null;
+  function langOf(loc) { return String(loc || '').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en'; }
+  var lang = store.get('lang', (C.PLATFORM || 'web') === 'crazygames' ? 'en' : langOf(navigator.language || 'ko'));
   function t(k) { return T[lang][k]; }
   var level = store.get('level', 1), best = store.get('best', 1);
   var prog = store.get('prog', null) || Q.freshProgress();
@@ -151,9 +155,23 @@
   if (PLATFORM === 'crazygames' && window.CrazyGames && window.CrazyGames.SDK) {
     try {
       var sdk = window.CrazyGames.SDK, ip = sdk.init();
-      var ready = function () { if (sdk.environment === 'crazygames' || sdk.environment === 'local') { CG = sdk; if (cgPlaying) gameplay(true); } };
+      var ready = function () {
+        if (sdk.environment === 'crazygames' || sdk.environment === 'local') { CG = sdk; if (cgPlaying) gameplay(true); }
+        cgLocale();
+      };
       if (ip && ip.then) ip.then(ready, function () { CG = null; }); else ready();
     } catch (e) { CG = null; }
+  }
+  // CrazyGames asks games to follow SDK.user.systemInfo.locale and fall back to English.
+  var booted = false;
+  function cgLocale() {
+    if (langPicked) return;
+    var loc = '';
+    try { loc = window.CrazyGames.SDK.user.systemInfo.locale; } catch (e) {}
+    var next = langOf(loc);
+    if (next === lang) return;
+    lang = next;
+    if (booted) renderTexts();
   }
   function gameplay(on) { cgPlaying = on; if (CG && CG.game) { try { if (on) CG.game.gameplayStart(); else CG.game.gameplayStop(); } catch (e) {} } }
   // Runs next() after an ad break between rounds, where a platform offers one; otherwise at once.
@@ -1095,7 +1113,7 @@
     if (match) { buildWeapons(); renderGoals(); updateUI(); }
     renderHome();
   }
-  $('langBtn').onclick = function () { lang = lang === 'ko' ? 'en' : 'ko'; store.set('lang', lang); renderTexts(); };
+  $('langBtn').onclick = function () { lang = lang === 'ko' ? 'en' : 'ko'; langPicked = true; store.set('lang', lang); renderTexts(); };
 
   // a still picture of a duel for the home screen
   function drawHero() {
@@ -1114,5 +1132,9 @@
   }
 
   window.SS_TEST = { art: { drawCreature: drawCreature, TerrainView: TerrainView, makeBackdrop: makeBackdrop, FOE_LOOK: FOE_LOOK, skinById: skinById, drawBlimp: drawBlimp }, blimp: function () { return blimp; }, adBreak: adBreak, match: function () { return match; }, prog: function () { return prog; }, mode: function () { return mode; }, startStage: startStage, startFree: startFree, openMap: openMap, openCollect: openCollect, openStage: openStage };
+  booted = true;
   renderTexts();
+  // On CrazyGames a new player lands straight in the first duel (their rule: gameplay at once, one click at most).
+  // A player who has cleared any stage starts on the home screen as usual.
+  if (PLATFORM === 'crazygames' && !Object.keys(prog.stars || {}).some(function (k) { return prog.stars[k] && prog.stars[k][0]; })) startStage(1);
 })();
